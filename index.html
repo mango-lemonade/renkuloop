@@ -119,7 +119,7 @@ const DECK = [
  {w:"hope",k:"verb",f:1},{w:"lust",k:"verb",f:1},{w:"wane",k:"verb",f:1}];
 // ---------- THE DRAWINGS: which words each one belongs to ----------
 const ART = {
- moon:["moon","dusk","twilight","tidal power"], ghost:["apparition","phantom load"], leaf:["stream","ripple"],
+ moon:["moon","dusk","twilight"], wave:["tidal power"], home:["DERs"], ghost:["apparition","phantom load"], leaf:["stream","ripple"],
  tree:["canopy","carbon sink"], clouds:["drift","cloud cover"], tower:["interconnection queue","capacity","baseload","curtailment"],
  sun:["sun rays","warmth","zenith"], night:["stars","splendor","ephemera"], heart:["love"], oasis:["mirage"], duck:["duck curve"],
  plane:["scope 3"], blender:["blended finance"], bubble:["whispers"]};
@@ -173,7 +173,7 @@ const say=t=>{ const hint=t&&t.length<39&&$("head").textContent; if(hint) $("hea
 // ---------- WHO'S WHO ----------
 // Each poem is signed on its way out, "#moon Jenna to Spencer", so both phones learn the names and the archive keeps them.
 // The fridge only reads the first word after the #.
-const SIGNED=false;
+const SIGNED=true;
 const nameOf=f=>load("name-"+f)||f.toUpperCase(), tidy=n=>n.replace(/[^\p{L}\p{N} .'-]/gu,"").replace(/ +/g," ").trim().slice(0,20);
 const artOf=v=>(v.match(/#(\w+)/)||[])[1], signature=v=>(v.match(/#\w+ (.+) to (.+)$/)||[]).slice(1), unsigned=v=>v.replace(/\s*#.*$/,"");
 const sign=()=>SIGNED&&(load("name-"+me)||load("name-"+other[me]))?` ${nameOf(me)} to ${nameOf(other[me])}`:"";
