@@ -96,7 +96,7 @@ dl{margin:0}dd{margin:0 0 12px;color:var(--mid)}
 <button class="go">Save</button></form>
 <div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
 </main>
-<footer><span>Version: signed</span><span class="links"><button class="link" id="rename" hidden>Names</button><button class="link" id="reset" hidden aria-label="Change account">Account</button></span></footer>
+<footer><span>Version: fresh start</span><span class="links"><button class="link" id="rename" hidden>Names</button><button class="link" id="reset" hidden aria-label="Change account">Account</button></span></footer>
 <script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
@@ -152,6 +152,16 @@ const SERIF = {" ": 3, "!": 5, "\"": 5, "#": 7, "$": 7, "%": 11, "&": 12, "'": 3
 const $=id=>document.getElementById(id), mem={};
 const load=k=>{try{return localStorage.getItem("rl-"+k)||""}catch(e){return mem[k]||""}};
 const save=(k,v)=>{mem[k]=v;try{localStorage.setItem("rl-"+k,v)}catch(e){}};
+// ---------- A FRESH START ----------
+// renkuloop.com/?new=1798675200 replays the intro and skips every poem from before that moment. Both people open the same link.
+// renkuloop.com/?new, with no number, starts from right now and puts the number in the address, ready to copy. Nothing is deleted.
+const link=new URLSearchParams(location.search);
+if(link.has("new")){
+  const at=/^\d{10}$/.test(link.get("new"))?link.get("new"):String(Math.floor(Date.now()/1000));
+  history.replaceState(history.state,"","?new="+at);
+  if(load("start")!==at){ for(const k of ["story","turn-a","turn-b","reads-a","reads-b","sends-a","sends-b"]) save(k,""); save("start",at); }
+}
+const sinceStart=t=>!t||Date.parse(t)>=Number(load("start")||0)*1000;
 const other={a:"b",b:"a"};
 const info=w=>DECK.find(d=>d.w===w)||{w,a:/^[aeiou]/i.test(w)?"an":"a"};
 const isVerb=w=>info(w).k==="verb";
@@ -476,7 +486,7 @@ async function latest(f){
   const r=await fetch(feed(f)+"/last",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});
   if(r.status===404) return {t:"",v:"",missing:true};
   if(!r.ok) throw Error(r.status);
-  const d=await r.json()||{}; return {t:d.created_at||"",v:d.value||""};
+  const d=await r.json()||{}; return sinceStart(d.created_at)?{t:d.created_at||"",v:d.value||""}:{t:"",v:""};
 }
 // an empty mailbox and a mistyped username look the same at first, so check that the mailbox exists
 async function mailboxExists(){
@@ -485,7 +495,7 @@ async function mailboxExists(){
 }
 // drawings both fridges have shown lately, newest first
 async function recentArt(){
-  const get=async to=>{const r=await fetch(feed("poem-to-"+to)+"?limit=20",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});return r.ok?(await r.json()).map(d=>({t:d.created_at,v:String(d.value),to})):[]};
+  const get=async to=>{const r=await fetch(feed("poem-to-"+to)+"?limit=20",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});return r.ok?(await r.json()).map(d=>({t:d.created_at,v:String(d.value),to})).filter(d=>sinceStart(d.t)):[]};
   try{ const all=(await Promise.all([get("a"),get("b")])).flat().sort((x,y)=>x.t<y.t?1:-1); learnNames(all); return all.map(d=>artOf(d.v)).filter(Boolean);
   }catch(e){ return []; }
 }
@@ -534,7 +544,7 @@ function typeset(poem){
   return verses.map(v=>el("div","verse",v.map(l=>el("div","row",l.split(/(\[[^\]]+\]|\{[^}]+\})/).filter(Boolean).map(x=>/^[\[{]/.test(x)?el("span","word"+(x[0]==="{"?" carried":""),el("span","",x.slice(1,-1))):x)))));
 }
 async function pastPoems(){
-  const get=async to=>{ const r=await fetch(feed("poem-to-"+to)+"?limit=200",{headers:{"X-AIO-Key":load("key")},cache:"no-store"}); if(!r.ok) throw Error(r.status); return (await r.json()).map(d=>({t:d.created_at,v:String(d.value),to})); };
+  const get=async to=>{ const r=await fetch(feed("poem-to-"+to)+"?limit=200",{headers:{"X-AIO-Key":load("key")},cache:"no-store"}); if(!r.ok) throw Error(r.status); return (await r.json()).map(d=>({t:d.created_at,v:String(d.value),to})).filter(d=>sinceStart(d.t)); };
   const all=(await Promise.all([get("a"),get("b")])).flat().sort((x,y)=>x.t<y.t?-1:1);
   return all.slice(0,-1).filter((d,i,l)=>/[\[{]/.test(d.v)&&d.v!==l[i+1]?.v&&d.v!==all[all.length-1].v);
 }
