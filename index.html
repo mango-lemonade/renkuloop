@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renkuloop</title>
+<style>
+/* The fridge's own fonts, pixel for pixel. At 32px, one fridge pixel is 2 screen pixels. */
+@font-face{font-family:"Renkuloop Mono";src:url(data:font/woff2;base64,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)}
+@font-face{font-family:"Renkuloop Italic";src:url(data:font/woff2;base64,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)}
+@font-face{font-family:"Renkuloop Keys";src:url(data:font/woff2;base64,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)}
+:root{--ink:#222321;--mid:#555752;--paper:#e6e8e3;--line:#9b9d97;--faint:#868881;--side:28px;--mono:"Renkuloop Mono",monospace;--italic:"Renkuloop Italic",serif;--keys:"Renkuloop Keys",monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper) var(--grain,none);color:var(--ink);font:32px/36px var(--mono);-webkit-text-size-adjust:100%}
+/* the fridge door on top, the tray of loose words below */
+main{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px var(--side) 12px}
+h1,h2{font:inherit;margin:0}p{margin:0}main{user-select:none;-webkit-user-select:none}input{user-select:text;-webkit-user-select:text}
+.keys,.go,.link,.who button,footer{font-family:var(--keys);text-transform:uppercase;line-height:32px}
+#door{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px var(--side) 52px}
+#door>.big{display:flex;flex-direction:column;align-items:flex-start;gap:32px}#door>.big p{line-height:42px}
+#tray{padding:24px var(--side) 28px;background:var(--dots,none)}#tray::before{content:"";display:block;height:16px;margin:-40px calc(-1*var(--side)) 24px;background:var(--edge,none)}
+.bar:has(h2:empty){display:none}.bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px}
+button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:4px 12px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button:disabled{cursor:default}
+.who{display:flex;gap:4px}.who button{border-color:transparent;padding:2px 8px}.who button[aria-pressed=true]{border-color:var(--ink)}
+/* the poem */
+.verse{display:flow-root}.verse>.swap{float:right;margin-left:4px}.verse+.verse{margin-top:28px}
+.verse>div{line-height:56px}.row{padding-left:24px;text-indent:-24px}.row button{text-indent:0}.tight{white-space:nowrap}
+.word{font-family:var(--italic);line-height:32px;word-spacing:6px;white-space:nowrap}
+.carried>span{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px) 0 28px/100% 2px no-repeat;display:inline-block;height:32px}
+.slot{border:1px solid transparent;background:none;padding:6px 11px;margin:0 -4px;min-height:46px;vertical-align:baseline;touch-action:none}
+.slot.empty{min-width:72px;background:var(--dots);border-bottom:2px solid var(--line)}
+.slot[aria-pressed=true]{border:1px solid var(--ink)}
+.slot.near{border:1px dashed var(--ink);background:var(--paper)}
+.swap{flex:none;border:0;background:none;padding:11px;width:44px;height:44px;margin-right:-11px;color:var(--faint)}
+.swap:hover,.swap:focus-visible{color:var(--ink)}.swap svg{display:block}.verse>.swap{margin-top:6px}
+/* the tray */
+.words{display:flex;flex-wrap:wrap;gap:12px;padding:16px 0 12px}
+.chip{padding:7px 15px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
+.gone,.lifted{color:transparent!important;background:none!important;border:1px dashed var(--line)!important}.gone span,.lifted span{background:none!important}
+.fly{position:fixed;z-index:9;margin:0;pointer-events:none;background:var(--paper);border:1px solid var(--ink);transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(34,35,33,.25)}
+.fly.stuck{transform:none;box-shadow:none;padding:6px 11px;min-height:46px}
+@media (prefers-reduced-motion:no-preference){.fly{transition:transform .12s}}
+.go{text-wrap:balance;line-height:26px;padding:12px;width:100%;background:var(--ink);color:var(--paper);margin-top:20px;min-height:56px}.go:not(:disabled){position:sticky;bottom:0}#stuff>.go+.go{position:static;background:var(--paper);color:var(--ink)}
+.go:disabled{background:var(--paper);color:var(--mid);border:1px dashed var(--line)}
+.link{border:0;background:none;padding:4px 0;color:var(--mid);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#msg{margin-top:16px}#msg:empty{margin:0}
+footer{display:flex;justify-content:space-between;align-items:center;padding:0 var(--side) 20px;color:var(--mid);background:var(--dots)}
+#form label,#form p{display:block;margin-top:20px}
+input{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--ink);border-radius:0;margin-top:4px;background:var(--paper);color:var(--ink)}
+</style></head><body><main>
+<header><h1>Renkuloop</h1><div class="who" role="group" aria-label="Whose phone is this"></div></header>
+<section id="door"></section>
+<section id="tray"><div class="bar"><h2 id="head"></h2><span id="tool"></span></div><div id="stuff"></div>
+<form id="form" hidden><label>Username<input id="user" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+<label>Key<input id="key" type="password" autocomplete="off" required></label>
+<p>Both are saved only in this browser. They aren't in this file.</p>
+<button class="go">Save</button></form>
+<p id="msg" role="status"></p></section>
+<footer><span>Version: undone</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+</main><script>
+// ---------- THE DECK: climate words, kept apart from the templates ----------
+// w = the word, a = the article it takes ("" = none), pl = plural
+const DECK = [
+ {w:"baseload",a:"a",k:"grid"},{w:"curtailment",a:"a",k:"grid"},{w:"capacity",a:"a",k:"grid"},
+ {w:"net-zero",a:"a",k:"grid"},{w:"carbon neutral",a:"a",k:"grid"},{w:"scope 3",a:"a",k:"grid"},
+ {w:"DERs",a:"",pl:1,k:"grid"},{w:"interconnection queue",a:"an",k:"grid"},
+ {w:"blended finance",a:"",k:"grid"},{w:"hard-to-abate sector",a:"a",k:"grid"},
+ {w:"tidal power",a:"",k:"grid"},{w:"phantom load",a:"a",k:"grid"},{w:"carbon sink",a:"a",k:"grid"},
+ {w:"cloud cover",a:"",k:"grid"},{w:"duck curve",a:"a",k:"grid"},
+ {w:"love",a:"a",k:"lyric"},{w:"stream",a:"a",k:"lyric"},{w:"apparition",a:"an",k:"lyric"},
+ {w:"moon",a:"a",k:"lyric"},{w:"sun rays",a:"",pl:1,k:"lyric"},{w:"stars",a:"",pl:1,k:"lyric"},
+ {w:"whispers",a:"",pl:1,k:"lyric"},{w:"dusk",a:"a",k:"lyric"},{w:"twilight",a:"a",k:"lyric"},
+ {w:"zenith",a:"a",k:"lyric"},{w:"ephemera",a:"",k:"lyric"},{w:"mirage",a:"a",k:"lyric"},
+ {w:"warmth",a:"a",k:"lyric"},{w:"splendor",a:"a",k:"lyric"},
+ {w:"ripple",a:"a",k:"lyric"},{w:"canopy",a:"a",k:"lyric"},{w:"drift",a:"a",k:"lyric"},
+ // verbs: f = needs "for" before "you" (I ache for you, but I desire you)
+ {w:"ache",k:"verb",f:1},{w:"long",k:"verb",f:1},{w:"desire",k:"verb"},{w:"detest",k:"verb"},
+ {w:"deny",k:"verb"},{w:"feel",k:"verb",f:1},{w:"try",k:"verb",f:1},{w:"wish",k:"verb",f:1},
+ {w:"hope",k:"verb",f:1},{w:"lust",k:"verb",f:1},{w:"wane",k:"verb",f:1}];
+// ---------- THE DRAWINGS: which words each one belongs to ----------
+const ART = {
+ moon:["moon","dusk","twilight","tidal power"], ghost:["apparition","phantom load"], leaf:["stream","ripple"],
+ tree:["canopy","carbon sink"], clouds:["drift","cloud cover"], tower:["interconnection queue","capacity","baseload","curtailment"],
+ sun:["sun rays","warmth","zenith"], night:["stars","splendor","ephemera"], heart:["love"], oasis:["mirage"], duck:["duck curve"],
+ plane:["scope 3"], blender:["blended finance"], bubble:["whispers"]};
+const DEFAULT_ART = "glitter";   // when no word in the poem has a drawing
+// ---------- THE TEMPLATES ----------
+// <1> = blank 1.  <a1> = blank 1 with its a/an.  <1:waits|wait> = verb that agrees with blank 1
+// <v3> = blank 3, verbs only.  <f3> = "for", if that verb needs it
+const TEMPLATES = [
+ "the <1> <1:waits|wait> in / <a2>, / and I <v3> <f3>you",
+ "when <1> <1:falls|fall> in <2>, / <a3> <3:appears|appear> / in the dark",
+ "<1> <1:is|are> the <2> / that we hold near / to our <3>",
+ "cherish our <1>, / for <2> only <2:happens|happen> / to <3> that <3:seeks|seek> it",
+ "from the outside, / <a1> <1:is|are> <a2>, / until <3> <3:is|are> revealed",
+ "the way <a1> / <1:leans|lean> toward morning, / I lean toward <2>",
+ "nobody dares / to call it <1>, / so we call it <2>",
+ "even when the <1> / <1:forgets|forget> our names, / the <2> <2:remembers|remember>",
+ "<a1> never / <1:calls|call> ahead, / <1:it|they> just <1:becomes|become> <a2>",
+ "we all go quiet / when the <1> / <1:finds its|find their> <2>"];
+// ---------- THE CLOSERS: two lines that end any template (blanks 6 and 7) ----------
+const CLOSERS = [
+ "meet me where the <6> / <6:turns|turn> into <a7>",
+ "no one told the <6> / <6:it was|they were> also <a7>",
+ "and I call it <6> / because you did",
+ "somewhere <a6> / <6:is|are> saving you a seat",
+ "leave the porch light on / for the <6>",
+ "and still the <6> / <6:hums|hum> under our feet",
+ "ask the <6> again / in the morning"];
+const SERIF = {" ": 3, "!": 5, "\"": 5, "#": 7, "$": 7, "%": 11, "&": 12, "'": 3, "(": 5, ")": 5, "*": 7, "+": 7, ",": 4, "-": 6, ".": 4, "/": 5, "0": 7, "1": 7, "2": 7, "3": 7, "4": 7, "5": 7, "6": 7, "7": 7, "8": 7, "9": 7, ":": 5, ";": 4, "<": 7, "=": 7, ">": 7, "?": 7, "@": 14, "A": 9, "B": 8, "C": 9, "D": 10, "E": 8, "F": 7, "G": 10, "H": 10, "I": 5, "J": 5, "K": 9, "L": 8, "M": 12, "N": 10, "O": 10, "P": 8, "Q": 11, "R": 9, "S": 7, "T": 9, "U": 9, "V": 9, "W": 13, "X": 9, "Y": 9, "Z": 8, "[": 4, "\\": 5, "]": 4, "^": 7, "_": 6, "`": 5, "a": 7, "b": 7, "c": 6, "d": 7, "e": 6, "f": 4, "g": 7, "h": 8, "i": 4, "j": 4, "k": 7, "l": 4, "m": 11, "n": 8, "o": 7, "p": 8, "q": 7, "r": 5, "s": 6, "t": 5, "u": 8, "v": 6, "w": 10, "x": 6, "y": 6, "z": 6, "{": 5, "|": 3, "}": 5, "~": 7};   // letter widths on the fridge, so we know what fits
+// ---------- BITS ----------
+const $=id=>document.getElementById(id), mem={};
+const load=k=>{try{return localStorage.getItem("rl-"+k)||""}catch(e){return mem[k]||""}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem("rl-"+k,v)}catch(e){}};
+const other={a:"b",b:"a"};
+const info=w=>DECK.find(d=>d.w===w)||{w,a:/^[aeiou]/i.test(w)?"an":"a"};
+const isVerb=w=>info(w).k==="verb";
+const shuffle=l=>l.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const pieces=t=>t.split(/(<[^>]+>)/).filter(Boolean);
+const blanks=t=>[...new Set([...t.matchAll(/<[av]?(\d)>/g)].map(m=>+m[1]))].sort();
+const marked=(v,re)=>[...v.matchAll(re)].map(m=>m[1]);
+let me=load("me")||"a", received=null, recent=[];
+let D=null;                      // this turn's deal, and what you've done with it
+let step="carry", open=1;        // what the tray is showing, and which blank is next
+// the whole poem: a template, then its ending
+const text=(t=D.tpl)=>TEMPLATES[t]+(CLOSERS[D.end].startsWith("and ")?",":".")+" // "+CLOSERS[D.end];
+const verbBlank=n=>text().includes(`<v${n}>`);
+const placed=w=>Object.values(D.fills).includes(w);
+const keep=()=>save("turn-"+me,JSON.stringify(D));
+const say=t=>$("msg").replaceChildren(...(t?[el("span","",t)]:[]));
+
+// ---------- THE "I READ THE POEM" BUTTON ----------
+// The first time it's plain. After that it gets sillier, and nothing repeats until they've all had a turn
+const READ=["I read the poem",
+ "It brought tears to my eyes","I've never looked at it that way",      // Jenna's
+ "I had to sit down","I need a minute","Who gave you the right","Rude, but beautiful",
+ "Hang it in a museum. Or a fridge","Even the ice maker went quiet",
+ "I wasn't ready","You could have warned me","I gasped. Alone. Out loud","I called my mother",
+ "I have no further questions","I am changed","I had to leave the room","I stared out a window for a while",
+ "I may never recover","I've already told everyone"];
+function readLine(){
+  if(!load("reads-"+me)) return READ[0];
+  let said=[]; try{ said=JSON.parse(load("said-"+me))||[]; }catch(e){}
+  let left=READ.slice(1).filter(l=>!said.includes(l)); if(!left.length){ said=said.slice(-1); left=READ.slice(1).filter(l=>!said.includes(l)); }
+  const line=shuffle(left)[0]; save("said-"+me,JSON.stringify([...said,line])); return line;
+}
+
+// ---------- THE RULES: what you're dealt each turn ----------
+// 1 template with 1 alternate, 10 words, 5 verbs, and an ending. The words can be
+// redealt once and the ending swapped once. Refreshing the page doesn't get you a new deal.
+const turnId=()=>received?received.t:"first";
+function handOut(skip){
+  const pick=k=>shuffle(DECK.filter(d=>d.k===k&&!skip.includes(d.w)).map(d=>d.w)).slice(0,5);
+  return {nouns:shuffle([...pick("lyric"),...pick("grid")]),verbs:pick("verb")};
+}
+// which template or ending a finished poem was made from, so it isn't dealt right back
+function madeFrom(list,poem){
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s*\/\s*/g," ").replace(/ +/g,"\\s+");
+  const flat=poem.replace(/#\w+\s*$/,"").replace(/\/+/g," ").replace(/\s+/g," ");
+  return list.findIndex(t=>new RegExp(pieces(t).map(p=>{
+    let m=p.match(/^<\d:([^|]+)\|([^>]+)>$/); if(m) return `(?:${esc(m[1])}|${esc(m[2])})`;
+    if(/^<f/.test(p)) return "(?:for )?";
+    m=p.match(/^<([av]?)\d>$/); if(m) return (m[1]==="a"?"(?:an? )?":"")+"[\\[{][^\\]}]+[\\]}]";
+    return esc(p); }).join("")).test(flat));
+}
+const theirWords=()=>received?[...marked(received.v,/\[([^\]]+)\]/g),...marked(received.v,/\{([^}]+)\}/g)]:[];
+// you can carry a word your friend chose. Not a verb, and not the word they carried from you
+const carriable=()=>received?[...new Set(marked(received.v,/\[([^\]]+)\]/g))].filter(w=>!isVerb(w)):[];
+function deal(){
+  try{ D=JSON.parse(load("turn-"+me)); }catch(e){ D=null; }
+  if(!D||D.turn!==turnId()){
+    const not=(list,i)=>shuffle(list.map((_,n)=>n).filter(n=>n!==i));
+    D={turn:turnId(),tpls:not(TEMPLATES,received?madeFrom(TEMPLATES,received.v):-1).slice(0,2),
+       end:not(CLOSERS,received?madeFrom(CLOSERS,received.v):-1)[0],hand:handOut(theirWords()),order:shuffle(carriable()),
+       line:received?readLine():"",read:false,redealt:false,swapped:false,onFridge:false,carry:"",fills:{},spare:[]};
+    D.tpl=D.tpls[0];
+    keep();
+  }
+  step=D.onFridge?"done":received&&!D.read?"gate":D.carry||!carriable().length?"words":"carry";
+  open=0; next();
+}
+const next=()=>{ const all=blanks(text()); open=all.find(n=>!D.fills[n])||(all.includes(open)?open:all[0]); };
+
+// ---------- WHAT YOU CAN DO ----------
+function carryWord(w){
+  const at=Object.keys(D.fills).find(n=>D.fills[n]===D.carry); if(at) D.fills[at]=w;
+  D.carry=w; step="words"; next(); draw();
+}
+const fits=(w,n)=>isVerb(w)===verbBlank(n);
+// a tapped word goes to the marked blank, or the first one it fits
+function put(w){
+  const spots=blanks(text()).filter(n=>fits(w,n));
+  if(!spots.length) return; stick(w,spots.includes(open)?open:spots.find(n=>!D.fills[n])||spots[0]);
+}
+function stick(w,n){
+  if(!fits(w,n)){ draw(); return say(isVerb(w)?"That blank needs a thing, not a verb.":"That blank needs a verb."); }
+  const from=Object.keys(D.fills).find(k=>D.fills[k]===w), old=D.fills[n];
+  if(from) delete D.fills[from];
+  D.fills[n]=w; if(from&&old&&+from!==n) D.fills[from]=old;            // they trade places
+  open=n; next(); draw();
+}
+function takeOut(n){ delete D.fills[n]; open=n; draw(); }
+// your words move over to the other template, in order. What doesn't fit waits in the tray
+function otherTemplate(){
+  const was=blanks(TEMPLATES[D.tpl]).map(n=>D.fills[n]).filter(Boolean), endWords=[6,7].map(n=>D.fills[n]);
+  const all=[...new Set([...was,...D.spare])].filter(w=>!endWords.includes(w)&&(w===D.carry||D.hand.nouns.includes(w)||D.hand.verbs.includes(w)));
+  D.tpl=D.tpls.find(t=>t!==D.tpl);
+  const spots=blanks(TEMPLATES[D.tpl]), verbSpots=spots.filter(verbBlank), nounSpots=spots.filter(n=>!verbBlank(n));
+  let nouns=all.filter(w=>!isVerb(w)); const verbs=all.filter(isVerb);
+  if(was.includes(D.carry)&&nouns.indexOf(D.carry)>=nounSpots.length) nouns=[...nouns.filter(w=>w!==D.carry).slice(0,nounSpots.length-1),D.carry,...nouns.filter(w=>w!==D.carry).slice(nounSpots.length-1)];
+  D.fills={}; [6,7].forEach((n,i)=>{if(endWords[i]) D.fills[n]=endWords[i]});
+  nounSpots.forEach((n,i)=>{if(nouns[i]) D.fills[n]=nouns[i]}); verbSpots.forEach((n,i)=>{if(verbs[i]) D.fills[n]=verbs[i]});
+  D.spare=all.filter(w=>!placed(w)); step="words"; next(); draw();
+}
+function otherEnding(){
+  const friend=received?madeFrom(CLOSERS,received.v):-1;
+  D.end=shuffle(CLOSERS.map((_,n)=>n).filter(n=>n!==D.end&&n!==friend))[0]; D.swapped=true;
+  if(!blanks(CLOSERS[D.end]).includes(7)&&D.fills[7]){ if(D.fills[7]===D.carry) D.fills[6]=D.carry; delete D.fills[7]; }
+  step="words"; next(); draw();
+}
+// words already in the poem stay; the rest of the tray is new
+function redeal(){
+  const used=[...D.hand.nouns,...D.hand.verbs], fresh=handOut([...theirWords(),...used]);
+  const mix=(old,neu)=>{ const k=old.map(w=>placed(w)?w:null); return k.map(w=>w||neu.pop()).filter(Boolean); };
+  D.hand={nouns:mix(D.hand.nouns,fresh.nouns),verbs:mix(D.hand.verbs,fresh.verbs)}; D.redealt=true; D.spare=[]; draw();
+}
+
+// ---------- DRAW ----------
+const LOOP='<svg class="" width="22" height="22" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 0h1v1h-1zM2 1h4v1h-4zM7 1h1v1h-1zM1 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM8 5h3v1h-3zM0 6h1v1h-1zM9 6h1v1h-1zM2 8h1v1h-1zM8 8h1v1h-1zM1 9h7v1h-7zM2 10h1v1h-1z"/></svg>';
+const ENVELOPE='<svg class="" width="102" height="66" viewBox="0 0 17 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h17v1h-17zM0 1h2v1h-2zM15 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM6 3h2v1h-2zM9 3h2v1h-2zM13 3h1v1h-1zM16 3h1v1h-1zM0 4h1v1h-1zM5 4h7v1h-7zM16 4h1v1h-1zM0 5h1v1h-1zM5 5h7v1h-7zM16 5h1v1h-1zM0 6h1v1h-1zM6 6h5v1h-5zM16 6h1v1h-1zM0 7h1v1h-1zM7 7h3v1h-3zM16 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM16 9h1v1h-1zM0 10h17v1h-17z"/></svg>', AIRPLANE='<svg class="" width="102" height="66" viewBox="0 0 17 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M15 0h2v1h-2zM11 1h4v1h-4zM16 1h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM15 2h1v1h-1zM3 3h4v1h-4zM12 3h1v1h-1zM15 3h1v1h-1zM0 4h3v1h-3zM10 4h2v1h-2zM14 4h1v1h-1zM2 5h3v1h-3zM8 5h2v1h-2zM14 5h1v1h-1zM5 6h3v1h-3zM13 6h1v1h-1zM7 7h1v1h-1zM13 7h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM9 9h1v1h-1zM12 9h1v1h-1zM10 10h2v1h-2z"/></svg>';
+const picture=svg=>{const s=el('span');s.innerHTML=svg;return s};
+function el(tag,cls,kids){const e=document.createElement(tag);e.className=cls||"";e.append(...[].concat(kids??[]));return e}
+function button(id,label,cls,on){const b=el("button",cls,label);b.type="button";b.dataset.id=id;b.onclick=on;return b}
+function loop(id,label,on){const b=button(id,"","swap",on);b.innerHTML=LOOP;b.setAttribute("aria-label",label);b.title=label;return b}
+const lineBreaks=p=>p.split(/ ?\/ ?/).flatMap((s,i)=>i?[document.createElement("br"),s]:[s]);
+// turns a template or ending into text, asking slot(n) what to show in each blank
+const compose=(t,fills,slot)=>pieces(t).flatMap(p=>{
+  let m=p.match(/^<(\d):([^|]+)\|([^>]+)>$/); if(m) return [info(fills[m[1]]||"").pl?m[3]:m[2]];
+  m=p.match(/^<f(\d)>$/); if(m) return [!fills[m[1]]||info(fills[m[1]]).f?"for ":""];
+  m=p.match(/^<([av]?)(\d)>$/); if(!m) return lineBreaks(p);
+  const w=fills[m[2]], a=m[1]==="a"?(w?info(w).a:"a"):""; return [...(a?[a+" "]:[]),slot(+m[2],w)];
+});
+// one block per written line, so a line that wraps is indented like in a printed poem.
+// Punctuation stays with the word before it
+function setLines(parts){
+  const out=[el("div","row")];
+  for(const p of parts){
+    const row=out[out.length-1], last=row.lastChild;
+    if(p.tagName==="BR") out.push(el("div","row"));
+    else if(typeof p==="string"&&/^[,.]/.test(p)&&last?.tagName==="BUTTON"){ last.dataset.word?last.append(p[0]):row.append(el("span","tight",[last,p[0]])); row.append(p.slice(1)); }
+    else row.append(p);
+  }
+  return el("div","",out);
+}
+function word(id,w,cls,on){ const b=button(id,el("span","",w||"\u00a0"),"word "+cls+(w&&w===D.carry?" carried":""),on); if(w) b.dataset.word=w; return b; }
+function yourPoem(){
+  const slot=(n,w)=>{ const b=word("blank"+n,w,"slot"+(w?"":" empty"),()=>{open=n;draw()});
+    b.dataset.slot=n; b.setAttribute("aria-pressed",n===open); b.setAttribute("aria-label",w?w+", in blank "+n:"Blank "+n+(verbBlank(n)?", a verb":"")); return b; };
+  const top=el("div","verse",[loop("tpl","Try another template",otherTemplate),setLines([...compose(TEMPLATES[D.tpl],D.fills,slot),CLOSERS[D.end].startsWith("and ")?",":"."])]);
+  const end=el("div","verse",[...(D.swapped?[]:[loop("end","Swap the ending, once",otherEnding)]),setLines(compose(CLOSERS[D.end],D.fills,slot))]);
+  return [top,end];
+}
+function draw(){
+  keep(); const focus=document.activeElement?.dataset?.id;
+  $("form").hidden=true; say(""); $("tool").replaceChildren();
+  if(step==="gate"){                         // the poem itself stays on the fridge
+    $("door").replaceChildren(el("div","big",[picture(ENVELOPE),el("p","","A poem is waiting on your fridge. Go read it.")]));
+    $("head").textContent=""; $("stuff").replaceChildren(button("read",D.line||READ[0],"go",()=>{D.read=true;save("reads-"+me,"yes");step=carriable().length?"carry":"words";draw()}));
+  }else if(step==="carry"){
+    $("door").replaceChildren(el("div","big",el("p","","Which word will you carry?")));
+    $("head").textContent="From their poem";
+    $("stuff").replaceChildren(el("div","words",D.order.map(w=>{const b=word("carry-"+w,w,"chip",()=>carryWord(w));delete b.dataset.word;return b})));
+  }else if(step==="done"){                   // and so does yours, once you put it there
+    $("door").replaceChildren(el("div","big",[picture(AIRPLANE),el("p","","It's on your fridge now. Press CHECK to see it, then SEND if you love it.")]));
+    $("head").textContent=""; $("stuff").replaceChildren(button("change","Change a word","go",()=>{D.onFridge=false;step="words";next();draw()}),button("again","I sent it","go",look));
+  }else{
+    $("door").replaceChildren(...yourPoem());
+    $("head").textContent="Your words";
+    if(!D.redealt) $("tool").append(loop("hand","Deal new words, once",redeal));
+    const chip=w=>{ const gone=placed(w), b=word("word-"+w,w,"chip"+(gone?" gone":""),()=>put(w)); if(gone){b.disabled=true;delete b.dataset.word;b.setAttribute("aria-hidden","true")} return b; };
+    const go=button("put","Put on my fridge","go",putOnFridge), full=blanks(text()).every(n=>D.fills[n]), carried=!D.carry||placed(D.carry), long=full&&lines(finished())>6;
+    go.disabled=!full||!carried||long;
+    const list=[...(D.carry?[D.carry]:[]),...D.hand.nouns,...(/<v/.test(text())?D.hand.verbs:[])];
+    $("stuff").replaceChildren(el("div","words",list.map(chip)),...(D.carry&&carriable().length>1?[button("recarry","Carry a different word","link",()=>{step="carry";draw()})]:[]),go);
+    say(!full?"":!carried?"One blank needs the word you're carrying.":long?"Too long for the fridge. Try a shorter word.":"");
+  }
+  if(focus) document.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
+}
+
+// ---------- DRAG: words stick to the blanks like magnets ----------
+let drag=null, justDragged=false;
+const away=(x,y,r)=>Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+addEventListener("pointerdown",e=>{ const b=e.target.closest?.("[data-word]"); if(b&&!e.button&&!drag) drag={b,w:b.dataset.word,from:+b.dataset.slot||0,x:e.clientX,y:e.clientY,id:e.pointerId}; });
+addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  if(!drag.fly){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return;
+    const r=drag.b.getBoundingClientRect(); drag.dx=drag.x-r.left; drag.dy=drag.y-r.top;
+    drag.fly=drag.b.cloneNode(true); drag.fly.className="word chip fly"+(drag.w===D.carry?" carried":""); drag.fly.removeAttribute("data-id"); drag.fly.setAttribute("aria-hidden","true"); drag.fly.tabIndex=-1;
+    document.body.append(drag.fly); drag.b.classList.add("lifted");
+  }
+  e.preventDefault(); if(e.clientY<80) scrollBy(0,-14);        // carry a word up to a poem that's scrolled away
+  const at=s=>s.getBoundingClientRect(), far=r=>away(e.clientX,e.clientY,r);
+  // a blank keeps hold of a word a little longer than it takes to catch it
+  const slots=[...document.querySelectorAll("[data-slot]")].map(s=>({s,d:drag.held===s?Math.min(far(at(s)),far(drag.was))-14:far(at(s))})).sort((a,b)=>a.d-b.d);
+  const hit=slots[0]&&slots[0].d<24&&fits(drag.w,+slots[0].s.dataset.slot)?slots[0]:null;
+  slots.forEach(o=>o.s.classList.toggle("near",o===hit)); drag.to=hit?+hit.s.dataset.slot:0;
+  drag.over=!hit&&slots[0]&&slots[0].d<=0?+slots[0].s.dataset.slot:0;
+  drag.fly.classList.toggle("stuck",!!hit);
+  if((hit&&hit.s)!==drag.held){              // the blank opens up to fit, so the word never covers its neighbors
+    if(drag.held) drag.held.style.width="";
+    drag.held=hit?hit.s:null; if(hit){ drag.was=at(hit.s); hit.s.style.width=drag.fly.offsetWidth+"px"; }
+  }
+  const spot=hit&&at(hit.s);
+  drag.fly.style.left=(hit?spot.left:e.clientX-drag.dx)+"px"; drag.fly.style.top=(hit?spot.top:e.clientY-drag.dy)+"px";
+},{passive:false});
+function drop(e){
+  if(!drag||e.pointerId!==drag.id) return; const d=drag; drag=null; if(!d.fly) return;
+  d.fly.remove(); justDragged=true; setTimeout(()=>justDragged=false);
+  if(d.held) d.held.style.width="";
+  if(e.type==="pointercancel") return draw();
+  const n=d.to||d.over; n?stick(d.w,n):d.from?takeOut(d.from):draw();
+}
+addEventListener("pointerup",drop); addEventListener("pointercancel",drop);
+addEventListener("click",e=>{ if(justDragged){e.preventDefault();e.stopPropagation()} },true);
+
+function only(head,body,...kids){ $("form").hidden=true; $("tool").replaceChildren(); $("door").replaceChildren(el("div","big",[...(/out\./.test(body)?[picture(AIRPLANE)]:[]),el("p","",body)])); $("head").textContent=head; $("stuff").replaceChildren(...kids); }
+
+// ---------- THE FINISHED POEM ----------
+// [chosen] {carried} / new line // pause before the ending
+function finished(){
+  return pieces(text()).map(p=>{
+    let m=p.match(/^<(\d):([^|]+)\|([^>]+)>$/); if(m) return info(D.fills[m[1]]).pl?m[3]:m[2];
+    m=p.match(/^<f(\d)>$/); if(m) return info(D.fills[m[1]]).f?"for ":"";
+    m=p.match(/^<([av]?)(\d)>$/); if(!m) return p;
+    const w=D.fills[m[2]], a=m[1]==="a"?info(w).a:""; return (a?a+" ":"")+(w===D.carry?`{${w}}`:`[${w}]`);
+  }).join("");
+}
+// how many lines the fridge will use: same rule as its own code (190 pixels per line)
+function lines(poem){
+  const size=c=>{const s=/^[\[{]/.test(c),w=c.replace(/[\[\]{}]/g,"");return s?[...w].reduce((q,ch)=>q+(ch===" "?6:SERIF[ch]||8),0):w.length*6};
+  return poem.split("//").reduce((sum,verse)=>{
+    const sizes=(verse.replace(/\//g," ").match(/[\[{][^\]}]+[\]}]\S*|\S+/g)||[]).map(size);
+    let n=1,x=0; for(const w of sizes){ if(x&&x+6+w>190){n++;x=w}else x+=(x?6:0)+w }
+    return sum+Math.max(n,Math.min(verse.split("/").length,sizes.length));
+  },0);
+}
+// the drawing that hasn't been used recently wins
+function pickArt(){
+  const words=Object.values(D.fills), names=Object.keys(ART).filter(n=>ART[n].some(w=>words.includes(w)));
+  if(!names.length) return DEFAULT_ART;
+  const age=n=>{const i=recent.indexOf(n);return i<0?999:i}, fresh=n=>ART[n].some(w=>words.includes(w)&&w!==D.carry)?1:0;
+  return names.map(n=>[age(n),fresh(n),Math.random(),n]).sort((x,y)=>y[0]-x[0]||y[1]-x[1]||y[2]-x[2])[0][3];
+}
+
+// ---------- ADAFRUIT IO ----------
+const feed=f=>`https://io.adafruit.com/api/v2/${encodeURIComponent(load("user"))}/feeds/${f}/data`;
+async function latest(f){
+  const r=await fetch(feed(f)+"/last",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});
+  if(r.status===404) return {t:"",v:""};
+  if(!r.ok) throw Error(r.status);
+  const d=await r.json()||{}; return {t:d.created_at||"",v:d.value||""};
+}
+// drawings both fridges have shown lately, newest first
+async function history(){
+  const get=async f=>{const r=await fetch(feed(f)+"?limit=20",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});return r.ok?r.json():[]};
+  try{ const all=(await Promise.all([get("poem-to-a"),get("poem-to-b")])).flat().sort((x,y)=>x.created_at<y.created_at?1:-1);
+    return all.map(d=>(String(d.value).match(/#(\w+)\s*$/)||[])[1]).filter(Boolean);
+  }catch(e){ return []; }
+}
+async function putOnFridge(){
+  const b=document.querySelector('[data-id="put"]'); b.disabled=true; say("Putting it on your fridge...");
+  try{ const r=await fetch(feed("draft-"+me),{method:"POST",headers:{"X-AIO-Key":load("key"),"Content-Type":"application/json"},body:JSON.stringify({value:finished()+" #"+pickArt()})});
+    if(!r.ok) throw Error(r.status); D.onFridge=true; step="done"; draw(); return;
+  }catch(e){ say("That didn't go through. Check your wifi and try again."); }
+  b.disabled=false;
+}
+async function look(){
+  for(const b of document.querySelectorAll(".who button")) b.setAttribute("aria-pressed",b.dataset.me===me);
+  $("reset").hidden=!load("key"); say("");
+  if(!load("key")){ only("Connect to Adafruit IO","Connect this browser to your Adafruit IO account. You only do this once."); $("form").hidden=false; return; }
+  const again=()=>button("again","Look again","go",look), who=me;
+  only("","Looking...");
+  try{
+    const [theirs,mine,past]=await Promise.all([latest("poem-to-"+me),latest("poem-to-"+other[me]),history()]);
+    if(who!==me) return;                     // you switched while it was loading
+    recent=past; received=theirs.v?theirs:null;
+    if(mine.v&&mine.t>theirs.t) return only(`${other[me].toUpperCase()}'s turn`,`Your poem is out. It's ${other[me].toUpperCase()}'s turn to write.`,again());
+    if(!received&&me==="b") return only("A's turn","No poem yet. A writes the first one.",again());
+    deal(); draw();
+  }catch(e){ if(who===me) only("Can't connect",/40[13]/.test(e.message)?"Adafruit IO didn't accept that username or key.":"Couldn't reach Adafruit IO. Check your wifi and look again.",again()); }
+}
+$("form").onsubmit=e=>{e.preventDefault();save("user",$("user").value.trim());save("key",$("key").value.trim());$("key").value="";look()};
+$("reset").onclick=()=>{save("key","");look()};
+// ---------- GRAIN: the look of the e-ink screen, made from 2px squares ----------
+(()=>{
+  const tile=(w,h,paint)=>{ const c=document.createElement("canvas"); c.width=w*2;c.height=h*2; const g=c.getContext("2d");
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){ const f=paint(x,y); if(f){g.fillStyle=f;g.fillRect(x*2,y*2,2,2)} } return `url(${c.toDataURL()})`; };
+  const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]], root=document.documentElement.style, dot="#d0d3cc";
+  root.setProperty("--grain",tile(96,96,()=>{const r=Math.random();return r<.10?"#dcdfd9":r<.18?"#eef0ec":r<.19?"#cfd2cb":""}));
+  root.setProperty("--dots",tile(4,4,(x,y)=>B[y][x]<5?dot:""));
+  root.setProperty("--edge",tile(4,8,(x,y)=>B[y%4][x]<y*.6?dot:""));
+})();
+document.querySelector(".who").append(...["a","b"].map(x=>{const b=button("who-"+x,"I'm "+x.toUpperCase(),"",()=>{me=x;save("me",x);look()});b.dataset.me=x;return b}));
+look();
+</script></body></html>
