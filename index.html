@@ -86,7 +86,7 @@ dl{margin:0}dd{margin:0 0 12px;color:var(--mid)}
 <button class="go">Save</button></form>
 <div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
 </main>
-<footer><span>Version: quiet</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+<footer><span>Version: considerate</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
 <script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
@@ -524,8 +524,7 @@ function about(){
   const terms=DECK.filter(d=>d.k==="grid"&&GLOSSARY[d.w]).map(d=>d.w).sort((x,y)=>x.toLowerCase()<y.toLowerCase()?-1:1);
   $("about").replaceChildren(...ABOUT.map(([head,...rest])=>el("section","",[el("h2","keys",head),...rest.map(x=>Array.isArray(x)?el("p","sign",[picture(x[0]),el("span","",x[1])]):el("p","",italics(x))),
     ...(head==="The words"?[el("dl","",terms.flatMap(w=>[el("dt","word",w),el("dd","",GLOSSARY[w])]))]:[])])),
-    el("section","",[el("h2","keys","Who made it"),el("p","","Jenna is a multimedia designer and creative, currently working in-house at a nonprofit climate technology investor. She's moving towards designing small objects connected to the Internet of Things (IoT), like Renkuloop!"),
-      el("p","","She thinks the best design is quiet. Bad design is distracting and frustrating, and takes you out of whatever you're supposed to be thinking about. Good design lets you concentrate on other things, like poetry or friendship or family. Or her dog Nala, who she loves.")]),
+    el("section","",[el("h2","keys","Who made it"),el("p","","Jenna is a multimedia designer moving towards small connected objects, like Renkuloop. She thinks good design is considerate: it helps you get somewhere worth going, and respects you every step of the way.")]),
     el("section","",button("replay","See the intro again","link",()=>{ closeAbout(); cover(); })));
   backTo(closeAbout); scrollTo(0,0);
 }
