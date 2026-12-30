@@ -86,7 +86,7 @@ dl{margin:0}dd{margin:0 0 12px;color:var(--mid)}
 <button class="go">Save</button></form>
 <div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
 </main>
-<footer><span>Version: anarchy</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+<footer><span>Version: quiet</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
 <script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
@@ -525,7 +525,7 @@ function about(){
   $("about").replaceChildren(...ABOUT.map(([head,...rest])=>el("section","",[el("h2","keys",head),...rest.map(x=>Array.isArray(x)?el("p","sign",[picture(x[0]),el("span","",x[1])]):el("p","",italics(x))),
     ...(head==="The words"?[el("dl","",terms.flatMap(w=>[el("dt","word",w),el("dd","",GLOSSARY[w])]))]:[])])),
     el("section","",[el("h2","keys","Who made it"),el("p","","Jenna is a multimedia designer and creative, currently working in-house at a nonprofit climate technology investor. She's moving towards designing small objects connected to the Internet of Things (IoT), like Renkuloop!"),
-      el("p","","She loves her dog Nala, and thinks the best design is quiet because it's experienced through positive emotions and musings on substantive things.")]),
+      el("p","","She thinks the best design is quiet. Bad design is distracting and frustrating, and takes you out of whatever you're supposed to be thinking about. Good design lets you concentrate on other things, like poetry or friendship or family. Or her dog Nala, who she loves.")]),
     el("section","",button("replay","See the intro again","link",()=>{ closeAbout(); cover(); })));
   backTo(closeAbout); scrollTo(0,0);
 }
