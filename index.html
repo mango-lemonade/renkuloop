@@ -79,14 +79,14 @@ dl{margin:0}dd{margin:0 0 12px;color:var(--mid)}
 <nav><button id="back" class="keys" type="button" hidden><svg class="" style="width:calc(8.0*var(--p));height:calc(7.0*var(--p))" viewBox="0 0 8 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 0h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1zM0 3h8v1h-8zM1 4h1v1h-1zM2 5h1v1h-1zM3 6h1v1h-1z"/></svg><span>Back</span></button><button id="info" class="keys" type="button">About</button></nav>
 <article id="about"></article>
 <section id="door"></section>
-<section id="tray"><div class="bar"><h2 id="head"></h2><span id="tool"></span></div><div id="stuff"></div>
+<section id="tray"><div class="bar"><h2 id="head" aria-live="polite"></h2><span id="tool"></span></div><div id="stuff"></div>
 <form id="form" hidden><label>Username<input id="user" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
 <label>Key<input id="key" type="password" autocomplete="off" required></label>
 <p>Both are saved only in this browser.</p>
 <button class="go">Save</button></form>
 <div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
 </main>
-<footer><span>Version: eye level</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+<footer><span>Version: anarchy</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
 <script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
@@ -157,7 +157,8 @@ const text=(t=D.tpl)=>TEMPLATES[t]+(CLOSERS[D.end].startsWith("and ")?",":".")+"
 const verbBlank=n=>text().includes(`<v${n}>`);
 const placed=w=>Object.values(D.fills).includes(w);
 const keep=()=>save("turn-"+me,JSON.stringify(D));
-const say=t=>$("msg").replaceChildren(...(t?[el("span","",t)]:[]));
+// a short hint takes the place of "Your words", so nothing on the screen has to move. Longer trouble goes above the button
+const say=t=>{ const hint=t&&t.length<39&&$("head").textContent; if(hint) $("head").textContent=t; $("msg").replaceChildren(...(t&&!hint?[el("span","",t)]:[])); };
 
 // ---------- THE "I READ THE POEM" BUTTON ----------
 // The first time it's plain. After that it gets sillier, and nothing repeats until they've all had a turn
@@ -204,9 +205,10 @@ function rows(words,wide,gap=5.3){
   return out.map(r=>r.w);
 }
 // the same words always pack the same way, so nothing jumps around while you write
-function pack(words){
+function pack(words,most){
   const p=parseFloat(getComputedStyle($("stuff")).fontSize)/16||1.5, wide=($("stuff").clientWidth||333)/p, seed=w=>[...w].reduce((s,c)=>(s*31+c.charCodeAt(0))%997,7);
-  const list=rows(words,wide-1,7/p).map(r=>r.sort((x,y)=>seed(x)-seed(y))).sort((x,y)=>seed(x[0])-seed(y[0]));
+  const fits=[]; for(const w of words) if(rows([...fits,w],wide-1,7/p).length<=most) fits.push(w);   // what doesn't fit sits this one out
+  const list=rows(fits,wide-1,7/p).map(r=>r.sort((x,y)=>seed(x)-seed(y))).sort((x,y)=>seed(x[0])-seed(y[0]));
   const first=list.findIndex(r=>r.includes(D.carry)); if(first>=0){ const r=list.splice(first,1)[0]; list.unshift([D.carry,...r.filter(w=>w!==D.carry)]); }
   return list;
 }
@@ -332,7 +334,7 @@ function yourPoem(){
   return [top,end];
 }
 // a picture stands above the edge of the tray, and its sentence starts below it. *word* is set in italics
-const italics=t=>t.split("*").map((x,n)=>n%2?el("span","word",x):x);
+const italics=t=>t.split("*").flatMap((x,n)=>n%2?[el("span","word",x)]:x.split("\n").flatMap((y,i)=>i?[document.createElement("br"),y]:[y]));
 function frame(art,line){ $("door").className="step"; $("door").replaceChildren(el("div","pic",art?(typeof art==="string"?picture(art):art):[])); $("stuff").replaceChildren(el("p","say",italics(line))); }
 function draw(){
   D.used=[...new Set([...(D.used||[]),...Object.values(D.fills)])];
@@ -341,10 +343,10 @@ function draw(){
   const gate=toStep("gate");
   backTo({carry:gate,words:carriable().length?toStep("carry"):gate,done:toStep("words")}[step]);
   if(step==="gate"&&!received){              // nobody has written yet, so this one starts the chain
-    frame(PICTURES.glitter,"You're writing the first poem, the *hokku*. Everything after it starts here.");
+    frame(PICTURES.glitter,"You're writing the first poem, the *hokku*. The magic, or anarchy, starts with you.");
     $("act").replaceChildren(button("read","Write the hokku","go",()=>{D.read=true;step="words";draw()}));
   }else if(step==="gate"){                   // the poem itself stays on the fridge
-    frame(PICTURES.letter,"A poem is waiting on your fridge. Go read it.");
+    frame(PICTURES.letter,"A poem is waiting on your fridge.\nGo read it.");
     $("act").replaceChildren(button("read",D.line||READ[0],"go",()=>{D.read=true;save("reads-"+me,"yes");step=carriable().length?"carry":"words";draw()}));
   }else if(step==="carry"){
     $("door").className="ask"; $("door").replaceChildren(el("p","","Which word will you carry?"));
@@ -360,9 +362,10 @@ function draw(){
     const chip=w=>{ const gone=placed(w), b=word("word-"+w,w,"chip"+(gone?" gone":""),()=>put(w)); if(gone){b.disabled=true;delete b.dataset.word;b.setAttribute("aria-hidden","true")} return b; };
     const go=button("put","Put on my fridge","go",putOnFridge), full=blanks(text()).every(n=>D.fills[n]), carried=!D.carry||placed(D.carry), long=full&&lines(finished())>6;
     go.disabled=!full||!carried||long;
-    const list=[...(D.carry?[D.carry]:[]),...loose().filter(w=>!isVerb(w)||/<v/.test(text())),...D.hand.nouns,...(/<v/.test(text())?D.hand.verbs:[])];
-    $("stuff").replaceChildren(el("div","words",[...pack(list.filter(w=>!isVerb(w))),...pack(list.filter(isVerb))].map(r=>el("div","line",r.map(chip))))); $("act").replaceChildren(go);
-    say(!full?"":!carried?"One blank needs the word you're carrying.":long?"Too long for the fridge. Try a shorter word.":"");
+    const verbs=/<v/.test(text());           // the tray is always four rows. When the poem needs a verb, one row is verbs
+    const list=[...(D.carry?[D.carry]:[]),...loose().filter(w=>!isVerb(w)||verbs),...D.hand.nouns,...(verbs?D.hand.verbs:[])];
+    $("stuff").replaceChildren(el("div","words",[...pack(list.filter(w=>!isVerb(w)),verbs?3:4),...pack(list.filter(isVerb),1)].map(r=>el("div","line",r.map(chip))))); $("act").replaceChildren(go);
+    say(!full?"":!carried?"Don't forget the word you're carrying.":long?"Too long for the fridge. Go shorter.":"");
   }
   if(shown!==step){ shown=step; scrollTo(0,0); }
   if($("door").className==="poem"&&$("main").scrollHeight>innerHeight+1) $("door").classList.add("tall");   // a long list of words: the poem moves up to make room
@@ -521,6 +524,8 @@ function about(){
   const terms=DECK.filter(d=>d.k==="grid"&&GLOSSARY[d.w]).map(d=>d.w).sort((x,y)=>x.toLowerCase()<y.toLowerCase()?-1:1);
   $("about").replaceChildren(...ABOUT.map(([head,...rest])=>el("section","",[el("h2","keys",head),...rest.map(x=>Array.isArray(x)?el("p","sign",[picture(x[0]),el("span","",x[1])]):el("p","",italics(x))),
     ...(head==="The words"?[el("dl","",terms.flatMap(w=>[el("dt","word",w),el("dd","",GLOSSARY[w])]))]:[])])),
+    el("section","",[el("h2","keys","Who made it"),el("p","","Jenna is a multimedia designer and creative, currently working in-house at a nonprofit climate technology investor. She's moving towards designing small objects connected to the Internet of Things (IoT), like Renkuloop!"),
+      el("p","","She loves her dog Nala, and thinks the best design is quiet because it's experienced through positive emotions and musings on substantive things.")]),
     el("section","",button("replay","See the intro again","link",()=>{ closeAbout(); cover(); })));
   backTo(closeAbout); scrollTo(0,0);
 }
@@ -539,7 +544,7 @@ async function look(){
     if(who!==me) return;                     // you switched while it was loading
     recent=past; received=theirs.v?theirs:null;
     if(mine.v&&mine.t>theirs.t) return only("",`Your poem is out. It's ${other[me].toUpperCase()}'s turn to write.`,again());
-    if(!received&&me==="b") return only("","No poem yet. A writes the first one, the *hokku*.",again());
+    if(!received&&me==="b") { only("","",again()); return frame(PICTURES.glitter,"Your friend is writing the first poem, the *hokku*: the opening verse that everything after it answers. The magic, or anarchy, starts with them."); }
     deal(); draw();
   }catch(e){ if(who!==me) return;
     if(e.message==="404") return logIn("Adafruit IO doesn't know that username. It isn't your email: it's the short name shown with your key.");
