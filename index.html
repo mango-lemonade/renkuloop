@@ -25,8 +25,11 @@ header{display:flex;justify-content:space-between;align-items:center;min-height:
 nav{display:flex;justify-content:space-between;min-height:36px;padding:4px var(--side)}#info{margin-left:auto}.intro #info,.about #info{display:none}#info,#back{display:flex;align-items:center;gap:calc(4*var(--p));border:0;background:none;color:var(--mid);min-height:28px}#info:hover,#back:hover{color:var(--ink)}
 /* the tray is as tall as four rows of words and the button, on every step. The rest of the screen belongs to the poem */
 #door{--tray:calc(155px + 94*var(--p));--room:calc(100vh - 96px - var(--tray));--room:calc(100dvh - 96px - var(--tray));padding:16px var(--side) 26px;flex:1 0 auto}
-#door.step{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:54px;min-height:calc(98*var(--p) + 54px)}.pic>span{display:block}.pic svg{display:block}
-#door.ask{display:flex;align-items:flex-end;padding-bottom:38px}.say{padding-top:10px;text-wrap:pretty}
+/* picture screens, as Jenna placed them: on a 663px tall screen the picture starts at 148 and its words at 324. Taller screens keep the pair at eye level */
+#door.step{flex:none;padding:max(6px,calc(52px + (100vh - 663px)*.44)) var(--side) 0;padding-top:max(6px,calc(52px + (100dvh - 663px)*.44))}.pic{height:calc(98*var(--p));display:flex;align-items:flex-end}
+.step+#tray{flex:1;min-height:0;padding-top:45px;background:none}.step+#tray::before{display:none}main:has(.step)+footer{background:none}
+.pic>span{display:block}.pic svg{display:block}
+#door.ask{display:flex;align-items:flex-end;padding-bottom:31px}.say{text-wrap:pretty}
 #door.poem{padding-top:max(16px,calc((var(--room) - 26px - 118*var(--p))*.6))}#door.poem.tall{padding-top:14px}
 #door p{text-wrap:pretty}
 #door.login{flex:none}
@@ -83,7 +86,7 @@ dl{margin:0}dd{margin:0 0 12px;color:var(--mid)}
 <button class="go">Save</button></form>
 <div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
 </main>
-<footer><span>Version: how strange</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+<footer><span>Version: eye level</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
 <script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
