@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Renkuloop</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#e6e8e3">
 <style>
 /* Everything here is measured in fridge pixels: --p is one pixel of the fridge's screen.
    On a phone that's 4 of its own tiny pixels, which makes the type the same real size as it is on the fridge. */
@@ -55,15 +57,15 @@ nav{display:flex;justify-content:space-between;min-height:36px;padding:4px var(-
 .fly.stuck{transform:none;box-shadow:none;padding:calc(1.5*var(--p)) calc(5*var(--p))}
 @media (prefers-reduced-motion:no-preference){.fly{transition:transform .12s}}
 /* one button, always in the same place at the bottom of the screen */
-.go{display:block;width:100%;min-height:44px;padding:8px 12px;line-height:calc(13*var(--p));text-wrap:balance;background:var(--ink);color:var(--paper)}#form .go{margin-top:22px}
+.go{display:block;width:100%;min-height:44px;padding:8px 12px;line-height:calc(13*var(--p));text-wrap:balance;background:var(--ink);color:var(--paper)}.form .go{margin-top:22px}
 .go:disabled{background:none;color:var(--mid);border:var(--hair) dashed var(--line)}
 #foot{margin:auto calc(-1*var(--side)) 0;position:sticky;bottom:0;padding:8px var(--side) 22px}
 #foot.over{background:var(--dots,none) 0 0/calc(4*var(--p)) calc(4*var(--p)),var(--paper)}#foot.over::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(8*var(--p));background:var(--fade,none) 0 0/calc(4*var(--p)) calc(8*var(--p));pointer-events:none}#foot:not(:has(button)):not(:has(span)){display:none}
 @media (max-height:600px){#foot:has(.go:disabled){position:static}}
 .link{border:0;background:none;color:var(--mid);text-decoration:underline;text-decoration-thickness:var(--p);text-underline-offset:calc(2*var(--p));min-height:32px}
-#msg{margin-bottom:10px}#msg:empty{margin:0}
+.links{display:flex;gap:18px}input::placeholder{color:var(--faint);opacity:1}#msg{margin-bottom:10px}#msg:empty{margin:0}
 footer{display:flex;justify-content:space-between;align-items:center;padding:2px var(--side) 16px;color:var(--mid);background:var(--dots,none) 0 0/calc(4*var(--p)) calc(4*var(--p))}
-#form label{display:block;margin-top:16px}#form p{margin-top:16px;color:var(--mid)}
+.form label{display:block;margin-top:16px}.form p{margin-top:16px;color:var(--mid)}
 input{display:block;width:100%;font:inherit;line-height:calc(16*var(--p));padding:calc(5*var(--p)) calc(6*var(--p));border:var(--hair) solid var(--ink);border-radius:0;margin-top:5px;background:var(--paper);color:var(--ink)}
 /* the archive: the same frame as the picture screens, with a page turn at the bottom */
 #past{display:none;flex:1;flex-direction:column;padding:max(6px,calc(52px + (100vh - 663px)*.44)) var(--side) 22px;padding-top:max(6px,calc(52px + (100dvh - 663px)*.44));touch-action:pan-y}.past #past{display:flex}.past #door,.past #tray,.past footer{display:none}
@@ -85,13 +87,16 @@ dl{margin:0}dd{margin:0 0 12px;color:var(--mid)}
 <article id="about"></article>
 <section id="door"></section>
 <section id="tray"><div class="bar"><h2 id="head" aria-live="polite"></h2><span id="tool"></span></div><div id="stuff"></div>
-<form id="form" hidden><label>Username<input id="user" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+<form id="form" class="form" hidden><label>Username<input id="user" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
 <label>Key<input id="key" type="password" autocomplete="off" required></label>
 <p>Both are saved only in this browser.</p>
 <button class="go">Save</button></form>
+<form id="names" class="form" hidden><label>Fridge A<input id="name-a" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="20" placeholder="Name"></label>
+<label>Fridge B<input id="name-b" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="20" placeholder="Name"></label>
+<button class="go">Save</button></form>
 <div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
 </main>
-<footer><span>Version: turn the page</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+<footer><span>Version: signed</span><span class="links"><button class="link" id="rename" hidden>Names</button><button class="link" id="reset" hidden aria-label="Change account">Account</button></span></footer>
 <script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
@@ -165,6 +170,20 @@ const keep=()=>save("turn-"+me,JSON.stringify(D));
 // a short hint takes the place of "Your words", so nothing on the screen has to move. Longer trouble goes above the button
 const say=t=>{ const hint=t&&t.length<39&&$("head").textContent; if(hint) $("head").textContent=t; $("msg").replaceChildren(...(t&&!hint?[el("span","",t)]:[])); };
 
+// ---------- WHO'S WHO ----------
+// Each poem is signed on its way out, "#moon Jenna to Spencer", so both phones learn the names and the archive keeps them.
+// The fridge only reads the first word after the #.
+const SIGNED=false;
+const nameOf=f=>load("name-"+f)||f.toUpperCase(), tidy=n=>n.replace(/[^\p{L}\p{N} .'-]/gu,"").replace(/ +/g," ").trim().slice(0,20);
+const artOf=v=>(v.match(/#(\w+)/)||[])[1], signature=v=>(v.match(/#\w+ (.+) to (.+)$/)||[]).slice(1), unsigned=v=>v.replace(/\s*#.*$/,"");
+const sign=()=>SIGNED&&(load("name-"+me)||load("name-"+other[me]))?` ${nameOf(me)} to ${nameOf(other[me])}`:"";
+// newest first: fills in any name this phone doesn't have yet
+function learnNames(poems){ for(const d of poems){ const [from,to]=signature(d.v), pair={[other[d.to]]:from,[d.to]:to}; for(const f of ["a","b"]) if(!load("name-"+f)&&pair[f]&&pair[f]!==f.toUpperCase()) save("name-"+f,pair[f]); } }
+function askNames(note){
+  only("",""); $("stuff").replaceChildren(); $("door").className="login"; $("door").replaceChildren(el("p","",note)); $("names").hidden=false;
+  for(const f of ["a","b"]) $("name-"+f).value=load("name-"+f);
+}
+
 // ---------- THE "I READ THE POEM" BUTTON ----------
 // The first time it's plain. After that it gets sillier, and nothing repeats until they've all had a turn
 const READ=["I read the poem",
@@ -222,7 +241,7 @@ const twoHands=h=>[h,handOut([...theirWords(),...everyWord(h)])];
 // which template or ending a finished poem was made from, so it isn't dealt right back
 function madeFrom(list,poem){
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s*\/\s*/g," ").replace(/ +/g,"\\s+");
-  const flat=poem.replace(/#\w+\s*$/,"").replace(/\/+/g," ").replace(/\s+/g," ");
+  const flat=unsigned(poem).replace(/\/+/g," ").replace(/\s+/g," ");
   return list.findIndex(t=>new RegExp(pieces(t).map(p=>{
     let m=p.match(/^<\d:([^|]+)\|([^>]+)>$/); if(m) return `(?:${esc(m[1])}|${esc(m[2])})`;
     if(/^<f/.test(p)) return "(?:for )?";
@@ -344,7 +363,7 @@ function frame(art,line){ $("door").className="step"; $("door").replaceChildren(
 function draw(){
   D.used=[...new Set([...(D.used||[]),...Object.values(D.fills)])];
   keep(); const focus=document.activeElement?.dataset?.id;
-  $("form").hidden=true; say(""); for(const id of ["head","tool","stuff","act"]) $(id).replaceChildren();
+  $("form").hidden=$("names").hidden=true; say(""); for(const id of ["head","tool","stuff","act"]) $(id).replaceChildren();
   const gate=toStep("gate");
   backTo({carry:gate,words:carriable().length?toStep("carry"):gate,done:toStep("words")}[step]);
   if(step==="gate"&&!received){              // nobody has written yet, so this one starts the chain
@@ -422,7 +441,7 @@ function drop(e){
 addEventListener("pointerup",drop); addEventListener("pointercancel",drop);
 addEventListener("click",e=>{ if(justDragged){e.preventDefault();e.stopPropagation()} },true);
 
-function only(head,body,...kids){ backTo(); $("form").hidden=true; $("tool").replaceChildren(); $("head").textContent=head; frame(/out\./.test(body)?PICTURES.plane:"",body); $("act").replaceChildren(...kids); }
+function only(head,body,...kids){ backTo(); $("form").hidden=$("names").hidden=true; $("tool").replaceChildren(); $("head").textContent=head; frame(/out\./.test(body)?PICTURES.plane:"",body); $("act").replaceChildren(...kids); }
 
 // ---------- THE FINISHED POEM ----------
 // [chosen] {carried} / new line // pause before the ending
@@ -466,14 +485,13 @@ async function mailboxExists(){
 }
 // drawings both fridges have shown lately, newest first
 async function recentArt(){
-  const get=async f=>{const r=await fetch(feed(f)+"?limit=20",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});return r.ok?r.json():[]};
-  try{ const all=(await Promise.all([get("poem-to-a"),get("poem-to-b")])).flat().sort((x,y)=>x.created_at<y.created_at?1:-1);
-    return all.map(d=>(String(d.value).match(/#(\w+)\s*$/)||[])[1]).filter(Boolean);
+  const get=async to=>{const r=await fetch(feed("poem-to-"+to)+"?limit=20",{headers:{"X-AIO-Key":load("key")},cache:"no-store"});return r.ok?(await r.json()).map(d=>({t:d.created_at,v:String(d.value),to})):[]};
+  try{ const all=(await Promise.all([get("a"),get("b")])).flat().sort((x,y)=>x.t<y.t?1:-1); learnNames(all); return all.map(d=>artOf(d.v)).filter(Boolean);
   }catch(e){ return []; }
 }
 async function putOnFridge(){
   const b=document.querySelector('[data-id="put"]'); b.disabled=true; say("Putting it on your fridge...");
-  try{ const r=await fetch(feed("draft-"+me),{method:"POST",headers:{"X-AIO-Key":load("key"),"Content-Type":"application/json"},body:JSON.stringify({value:finished()+" #"+pickArt()})});
+  try{ const r=await fetch(feed("draft-"+me),{method:"POST",headers:{"X-AIO-Key":load("key"),"Content-Type":"application/json"},body:JSON.stringify({value:finished()+" #"+pickArt()+sign()})});
     if(!r.ok) throw Error(r.status); D.onFridge=true; D.nudge=D.nudge||nextLine("nudged-","sends-",SEND); save("sends-"+me,"yes"); step="done"; draw(); return;
   }catch(e){ say(/40[134]/.test(e.message)?"Adafruit IO didn't accept your login. Scroll down to Account to fix it.":e.message==="429"?"Adafruit IO needs a minute. Try again soon.":"That didn't go through. Check your wifi and try again."); }
   b.disabled=false;
@@ -489,7 +507,7 @@ const PICTURES={glitter:'<svg class="" style="width:calc(77.0*var(--p));height:c
 // every intro screen shares one frame, so the words and the button never move
 function introFrame(art,line,label,go,step,back){
   backTo(back); document.body.classList.remove("cover");
-  document.body.classList.add("intro"); $("form").hidden=true; $("reset").hidden=true; $("tool").replaceChildren(); $("head").textContent=""; say("");
+  document.body.classList.add("intro"); $("form").hidden=$("names").hidden=true; $("reset").hidden=$("rename").hidden=true; $("tool").replaceChildren(); $("head").textContent=""; say("");
   $("step").textContent=step; frame(art,line); $("act").replaceChildren(button("next",label,"go",go)); scrollTo(0,0);
 }
 // the cover: says what this is, so people slow down for it
@@ -505,14 +523,14 @@ function story(i=0){
   introFrame(art,s.say,last?"Let's begin":"Next",
     last?()=>{save("story","seen");document.body.classList.remove("intro");$("step").textContent="";fromIntro=true;look()}:()=>story(i+1),`Intro ${i+1} of ${STORY.length}`,i?()=>story(i-1):cover);
 }
-function logIn(line){ only("Connect to Adafruit IO",""); $("stuff").replaceChildren(); $("form").hidden=false; $("door").className="login"; $("door").replaceChildren(el("p","",line)); $("user").value=load("user"); $("reset").hidden=true; }
+function logIn(line){ $("key").required=!load("key"); $("key").placeholder=load("key")?"****************":""; only("Connect to Adafruit IO",""); $("stuff").replaceChildren(); $("form").hidden=false; $("door").className="login"; $("door").replaceChildren(el("p","",line)); $("user").value=load("user"); $("reset").hidden=$("rename").hidden=true; $("poems").hidden=!load("key"); }
 // ---------- THE ARCHIVE: past poems, one at a time ----------
 // Every poem the two fridges have traded, except the newest: that one still belongs to the fridge
 const DRAWINGS={"blender": [73, 82, "iVBORw0KGgoAAAANSUhEUgAAAEkAAABSAQMAAAAirGvHAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAdhJREFUeNplkrFrU1EUxn/35MaEROgTYqFDSakIootDl1qhryVqFcXBBLsIzk7+AUIfTgod/BM6Ch0MuBXBZ8FVWkhKQMFMDo2ooNS2vuQ6nHubRM/yPn7vnPsd7v2AuECobjHBAjnY+fa7OwAkIvV/BYAYQC7AwdJjAAZQkBUAuQJHkgFIR2dMGANJ/HcF45FpxifeQzVS0f9oZkRXnXMZQwst6wdHqMpDIAEsJr+bKK1SvXOoYzNPZyOr1LowbGtL+U8CAoPu4s8bviGj2H+i0iVqCQKmu+zdCp9j38uZq2QgMfBgAQuSYnLl12kGBky2SvnLlr+uUnpLaR16p4b0Nhhsvw49+8bT0+m6ek9cP5fUIAfmqJWP97ewwF2TX6iBgLvM+biovdfa1jzTzbY3p/ilct5NmEhlap5LpL2Nd5W5VgcxsPm2XVwFcgm77ffth7pBvFZe8/lo0AhX3WMvyErlEZooJudf9QL9uB8avm5PBrnoWv88pAA5l0IJAaZMBgca1bP3k5OIldIg8414nOaIjt308t6Of6GLsuEjQvVSGnxuSlOXlMH03IeOp7PSDNn5c29DE1oEXoYTTL2pJxRAfmjvsXP9F+ORNdgYIEvHKSaC78BfeG56DFCsRioAAAAASUVORK5CYII="], "bubble": [75, 80, "iVBORw0KGgoAAAANSUhEUgAAAEsAAABQAQMAAABrkRrxAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAUhJREFUeNptkzFOw0AQRZ/XTuRESHGRAiSKraEJN9gjUCGOkQKJgoI9SupwCSMOAA39VrSYhlgpYorZnRWJp7C/Zsaj/2e+AYuEgVs0UpZaUyZXzVLeHnjO6csMRz87jio3PLZQY4BisgaZP+UsTZIaBqgZBDaAPITwd4QboAVg4VTKKjab+EkPBpzSKBIjE+EhUa8SWQPM//FO2ooMBzBUtbRbqOJQaZinBrjxDJ6Kuuf9NQlyv5G7JVTYCB2sUSmWlpJVADr4SAJNm8+WZWu2AYdhD77jyumJCg9+6oH5C0DZAtypCa57KGVfP0Urp9iwTTtpWMpCDls43MvIzwe10tPbNui1d37EHxqLWC1h1oe04iYc2chjosrCYYKIHVoAu9EJky+dsHcj1pvmZV14deoulUvOu3BqezqncBZlWBl2EuXYH/AHHoVBkI8EqTwAAAAASUVORK5CYII="], "clouds": [78, 81, "iVBORw0KGgoAAAANSUhEUgAAAE4AAABRAQMAAABG5AIQAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAbNJREFUeNqNkjFvE0EQhb/ZXeOLLxaXyLYQQegoqIwlmkjpcmUkF1gKQSktKioafoD3T1DjiiIBlCaI8oTSpYmUBIRScBIVipDc2HJ8IUdxe0cEBGWq2Tdv9s2+WUCRh4IKZSiAaoyGDKByflCUgqDsWXgEWABCYgMQjGguWyMRjMDv3JXq9wDg2PpmdgAg+52WyWIAdsmMu2wDJS49tlmhNsimXC9uWkAhwL2kRONbABEgFEouVQBnLDpQG5RDZZ51h3rACAzg1VfP7zgPcqKu/uRB2m0lQM0SAgI6mHzbOz1Zb/b3ePohF7WYF4O5tXRnA2DrTVCg7cH9+SxuCDCYhvlwAMsS0agkubWFJEcCpuKVLAwKaQgYWQT3QqUQvHrETg/ZErwpgHr1Vaiv5X0+eBZADUPNXK3z+fHpTLfgxjAEj+FDDeb2yfMv3fRCcdE9Svs/2s2eRPG4jz9m5VDFLB1uh287k1CgGQG0LVB7pxJ/GzQway9NnrxEg7wPno3Tj7n8p/pmsYDXZ5vlsnRyzV17lw/m6hK//UMBvb9Q/kl3H9zRoz/p0X9GU1fg9lIuwC/FbmOCC5+TdQAAAABJRU5ErkJggg=="], "duck": [76, 77, "iVBORw0KGgoAAAANSUhEUgAAAEwAAABNAQMAAAA2BRDNAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAXlJREFUeNq1krFLHEEUxn8zO+uuCscs4UTSeAj2hxDSeVMEhFxhYa5PGayu1Mq5f0a0tIgoKE5hayVIwGb/gYOzM7nNTYrZ2SgqVj6m+N7Hm4/3vfcAyAFAEUPGxECLFgAl9Owjtokn394xhIbw0OIR34nAvqlQxg5Va7lGBj33X0o0LjrK1lCbqanhhLXzxmZ/s4E/L1xdyx3fY23qJnE408t7Xde293Qo6DD+bGEEYNq+bhEjZ0HXQyJBolFQAZIJVRi4RNCJrF8tMSraF2BBsgwpKSCpYJ0pAB8QjtQAaLcBOAHonuvZ1CQWcjI3DGzOLnkazGc51dSCovIg2zas3rCAgwQ5o1v8uS2RzDC/T8YGJB59/WMbgBG5PFwEpOi5v9vXXwHlXZkOlnZC458yP/gW4EeQp+G2xgM4CysXR4i2AYUyN7/mD76cA5D5MvwqmjuBLsCwC6gtC9mVQ5IcP6z4s74D8EVRFLsAJJP9KPFS6Fd48zz/B1k8XJmN4ehuAAAAAElFTkSuQmCC"], "ghost": [77, 83, "iVBORw0KGgoAAAANSUhEUgAAAE0AAABTAQMAAADgGxgYAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAeJJREFUeNqlkrGLE1EQxn9vdpNbo4QYlhD0hIfgEWNzpSgce4VgmSLIwoFsc+B1KS3keBwW/gUWVtuchD2Ls7ZZ/wGxEA0Iuo0QwxUHHkcQs2vxNhsUrPyqme8N38z7ZgCNhcCACpp/wvyZyjLwEGBukzVYa9r3bsrlH2bJakkBnKJg8yvvS4FAwlJFQbdSllerJj6MEBB4DrcBXOigurY5SVnueW4dd4gAfuOQegjgrTdreCGC9uAl7QFAa71ZQ4eIgZPza6YR4qR4Z/nZ1slkYr+2UHsDXAAKdu4uQ3XYCRzw5nDxRScFWsCdIyhDOpWT/aTy6VYCQAr0xwAOwL0QBAWwex8cJAdO32UaPGJIUkYukMGbzxyvWBzIN1NO8xRB0PQOrZEGqBkQircxj76VVkdMdmxYxGQlqyKiq2VBjL5hZw0qBZQh3rWWi1HZp48gsDCF/m5Xe4BiO7AKhvimqW5FBSAaMcrsRQDKRQgiEMhNbmbBih1Q7tj0IzTWEgbgoi6cy/5s6xgQD0GHdhw46OVjwG0h6C640BglYU+GdmLAB4W78aCP2vaBmvblYdsHvPrPo9nr5BJA7elwQ3+wpyrjK+kUcFjwa9p+MrWeZHX+AwqeieYLj/9ir3uG+X7Gb/14eJ3ZQQHdAAAAAElFTkSuQmCC"], "glitter": [77, 75, "iVBORw0KGgoAAAANSUhEUgAAAE0AAABLAQMAAAAPnpjuAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAOpJREFUeNqVkj0SgjAQhT8WHDI2NBQWzpijcASPYmlnLuJdKD0GB6C0SOEYi/wJCDNuAS87L2/3bRYhRkbIDtAAilOf0jU/yAEZ/6tCSmCf2VW4LfACOCw1zbQBplHFfsQLqMyxrN1cgQbgHI+KSyS0mTt+F7fenUDjTKDUzrnYf+MMGDj1YKHoS+wdng/QXu6yaOc99af5w0URoKhgBkAXbISOX5XFWuj8CCTZtWLX3mDwY5d5v3GS9QvNEQSuZT/kLNySQumGJJazHD3sPIyFx82VmIT5cglIft/0Bls7zGLdJIx4tsWpAh/7TiqTazDWPgAAAABJRU5ErkJggg=="], "heart": [77, 80, "iVBORw0KGgoAAAANSUhEUgAAAE0AAABQAQMAAABmj2q2AAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAhdJREFUeNo10k+LHGUUhfHfe6u6pxgHKbAbBjIOFY0Shl5EEEk2mYorl42ksx50I34FQVqXuvFjhImLQd25aQUlIQuDpoeAEkpQ/JME2whxTHcoF5W+q8MD98C95wAXlYSESxaE1tOJHO9/vU8VsLCiiU3c9xDxypTfDJB/9xXkqiYeofHEmByn229VneOL3lqbj+wiuqXf13Jh1cmsqbQI5c4OpoTF8qh+SvXGmIHnfkVN8KRSo0TZQ+V8gDfUiztsfNK3Y39bKBpeyz44g2fKvhe2jIQc9RklNstwemYkDOTqWimsrHzDQngo9zqlENOV6x395yB3zmQMZajYFmz8oupNGkF6Vb28UYha8eDE8C6oY0PKCOp2aRLT7iV8tpwhSR8a9w4E2nBreUtIklT3qo5qm+UdgV6e9EYCS229plLdO7umlscIwyLNeleE1n1teu+2TJo9+vm/U/9uzEmzKFO1tSeT5hf6fzz798V5FO3bX+Qrjy+Lgb/eOQmDEYVLs5d3K3viRFuf+n4xHAkabbn14HZ3UDqX/TiCUqM42BNIM4YjKPqVvDgUrPqlNDnUJV7u5p/KYPvk7k8/HCMpssiuCtpZnmVvHoEqz1McYWqgGM7HoFD66EiOtl68dPNY4HG9uDY8kGA+5V7XqbMcTjv6/HnVx10S/aubX2KqkuaTK8oE3q3jshx8fm+5bnj2Z7OW9vE/njqd5t/hKakAAAAASUVORK5CYII="], "leaf": [78, 84, "iVBORw0KGgoAAAANSUhEUgAAAE4AAABUAQMAAAAWKZOjAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAbpJREFUeNqdkr9rFEEcxT/f2XNv1eAumMAhSOJGIRwWKlhYqGdx1hq8kEpTCdoKYiVTyfkvWJ2dXMT7AxSZykKbKByIhYohEEPA5cS4CLm1mB+noIVO9ebNfN/7ft8M+DWlfoNu11CwByAtT0RQVcCtb2cUjIEo7hhXE/cHvrzBYV++2LsKaADN0LHSlHcgBlDUl6BeAHHvwBPHJsxcoVYZQOmtxcdWIWO47Bya0i+JANj/teq/tezNuP/Rs1s/XqxZ9tGhVePY45sbO6YGwNzp9mV7LgyXQIGG3vC6cxDpLIMAyMPkYubYemfFzSP3BgYiA8jL7zsuBnnwHKybbK6/8WKDIrC7731iMgaXs4wmcC1ATHgRBXM+aMKFMf+1ahMF/gCTiUX564W9JBPjaQ9TvR1ap/RwthVUL7QAVAKIDj7tVtA9pvHpEIeRZ//SvP7HYQU422DV7tJPed60sACkBREqbT+9MX30GZBxztWQzxs4lWub+Xk9BUC3i1lRXQ1CImSKjIj84LYpXx+pFxFfRrsfTr76XAAL94E7Xft3Y1ItACqfr0b5AgCXsD9eYN9duO0im7lWaeAnnAxsila6iiYAAAAASUVORK5CYII="], "moon": [78, 77, "iVBORw0KGgoAAAANSUhEUgAAAE4AAABNAQMAAAAy8MDwAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAc1JREFUeNp9krGKE1EUhr8zcxJDyOIVwrDYmFISC0uLVa5LCsFmUGfZchsL8R3M7CPoE2xhEe5sYN/A0XeYIBYSBOudLRImOM5YZKKsEf/m/vfjXLgcPqDDJh70+Z0Ou/GuNW36jeYUvP10U+s/dOfZbgRgTJnuUDFwuTM/tqj9i6kYv8I0twNZNNim7DfDPrQ31PRATo36UHQL4HPlg31gFpi7CyzEzQYWIhKCGrCb33sAeoiV6EjZrkFAES2J4N5EqYEEN0fQXi4v4LIUMDk4AqsYwzJM6CEwWOBNWZ0IetD/aOle5UrJOVlMOxTM/b5A991NJeccBx+QwcC+HYNbPxGIY28K1bFikOcJbm2UnHo2JalyxdIKk2G8tgJx3D2D6tjD0HqaRFloPHJ+ZFGSXOQeltZo9mwZWsAydG54gWIkYjbNHiNg02EM7VDQh326Z1yFAoPFMIbViWDM0uL4dkfA5A4IrI+291bzePT9q0CncMA89hG9teL16FMqoKUDiQA9bEWTulIEvMoBR4BIK6onpcEH3qRBkL0HsC+jus4tApjbMYEFMHtRXZ8afCh+VsGXV8XGh6wutvI8ShpLrrnzP8/+7aRIvfX3F2ElkKC71CmZAAAAAElFTkSuQmCC"], "night": [80, 84, "iVBORw0KGgoAAAANSUhEUgAAAFAAAABUAQMAAAAvTiL4AAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAlRJREFUeNqdkjtoVEEYhb/5Z7I7aAzjCy6Yx12riAajKAiCmV0fpSYoanmxF9dH742CCBa2go1go1goNoqCXgMiVlq4xkcwASEJYmRjQNe4m7G4SbCw8jTn/O+/OACAy8mnLEFlOQmEXIa/WgUP9OYS4F1enACg+BB0I+82SGsaPAwGwANw4PTiGFSuLt1UGPSijKtBAAosn5gnqD1I/pma7Afo0ClKjSCaM616RE/mlQktQPWceIJtB8E4vFhDNahm1XoF3bOzWfbiyysgIYNEI6iYKtQVDAuA7agbUSuKTbG939csYOjUynjUsBj2tTI84SmWjDiliYIyOF+kH6EMDRRjVjDFppno5UdTWGhb0cANBFRpys6F7sQzQimK1YXVe+mvSKnhg1cvmQ66NGWz6pZojN8Cw/e4M93ZGBcYubxuvzu2gOBC4+tjvypFj7ttD3ZuHr2htprKJzg5IIRMcMq8HhqwxlNx5YtiJCo7PW6jkzN96z9v7QKX7DKuEo04DTObun6duv+lB2UdzpcoxDo+9+zQ9sqLtsGNuEsF9UxcGnltf/a9Pb15vOtnwRDuqsK8/XAl03BxZeeW991vrmFdQn8sYGD96iPPvaodt5LOte7uLocrkYXiUPOo0JPGKMDgABPSGvpWA9Dw7dGOifmWQai/mosHf2c7BGuXjWmWfQektIvLE3XMQjM3UfsegPZFwyZ0L4X/RMT/opghcB7gbAMo1uqga8cQ1taewIba4czwMWEiHk1YqdRtWDd0HQqmcAeYTECr4s3FdQfhfMjBHxrlumSeV+0tAAAAAElFTkSuQmCC"], "oasis": [82, 79, "iVBORw0KGgoAAAANSUhEUgAAAFIAAABPAQMAAABCqgCdAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAhVJREFUeNpl00FoVFcUxvHffe85M0mDmTSbIMEMs7Foka5sFkGnEJBuShAEEQoidZ+Vmwq+RaBZBJqNGHBTdBOaRdpVu2kZ0tKGbuJGcPmiaFsrNRHFMY7zXLx5k4B3ce//Hr5zDh/3XGjZX9kBPhjfX433dojM7UtCd4Cx55sHcuskaIioUaPIOyydLuOvmUYmQirt1/emFX6gQQzj65kdIvK5uFVq0o+qZV/t7tjXZePrL27mfU18ojKxlhWao7s/fXr7wQaYerK+t9ZFiqk8LzwkPNjp3hvYOf/yUtkrvvhortRUf9vcLjUf/PHZP6Vm5HS+VPIxrb9KPsJWyROxvZLng27a54yeihGEdIh2vDCNYIhW/Ps1RIZohK/ui2o9dTKt+5IOHVR2V8AYjvz/n4CpbS4dPidG8orhtZE1+BDV05OgiWh9VYyxZ8SPxn4t45W/n4r6Rg/dODng8bsvRf06ezMvRFITIhN6KczCcqGdRSjebjBSA67vcyiOyceIilHLvlwmzohV18/e+Vf89vM2DQshk7R2hPBnu5uMX5lZ2riqwgK9s+2QGm42n+Djy00+YQW1FmFRp/YqVf9xswNbKZ0UzcbozxjtRDAPviFePFNtwy9ZncSZqW9T6jRr/Y+wWpgoJ8Mwow87veOr/XthMpF/37tg+DunGpiPt3cyVQKjt+CLmoTdeyGVh3KK8xzeAbD3krrxg6EJAAAAAElFTkSuQmCC"], "plane": [78, 78, "iVBORw0KGgoAAAANSUhEUgAAAE4AAABOAQMAAAC0ZLJeAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAXZJREFUeNqlkjtLA0EUhb+5Oz7wlVVULAQDdsHCRrCMhWUsZFctFbEP/oItBWv/g6hFfoDFWtopRE2ZQu3EFYwKiYnFPIL4QPBWl3Nnzj1z5gD9mBIYx5dDUR6S7lQk8YNc3aFBK5f+eu2/VUYsXbCI0AZgKPMrVM23oVdF0R9QS2WnSCRFIMhAZk07A/oOgIk4Y3TCsJNL8gXQ8Brzlp++BgUpfXsVIEhYiNfVpnnxFFpS0B14jIMHa4ZKwkG7tdNYHXSypoonzp2HpYr3cOwUCABU8/naHpCeDf8xB5EzIyycOKfzC+oIBK1gJwI0SKN0/ARa0Cq3vBVBS/MWrOw3Ly3XWUGO7LabuSpXIPTzGrUjg7ZHes+xGu4XO2uAplUsVSgYgm11yLGzuUbsHnTBpOXN31a5N2ga8oJGikDGQDKApECNO14QUGQ0aZm2TsPQamDYygF494ky3898N2fZd6EJHMtPUSx/hUJGuvnd/RTnP5WCD+CQWJH4X76EAAAAAElFTkSuQmCC"], "sun": [76, 81, "iVBORw0KGgoAAAANSUhEUgAAAEwAAABRAQMAAABCEdItAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAYNJREFUeNpt071u1EAUBeBvZr1ZC0WJm5UCoki6SDShTzGUdGlCzSPQQ+FH4BEoeA/Mm6yiVIhiQQgtWbOmGM86AW7jM1f3nnP/jAYBkXMMkL2gKkC89zyavM/bPT5CnSNL2iKn1djeJ4we8mabUUqYPQxoJliX2GbjrnUziH7YkA6IehEnObYvaZHQZrjrgjBSvwuzmZT5gigR2bVZMzIMesk6ItnnpWhRSn+7Xo7w8+zpLTjOip3o+yoahA4uaqFdjL1teHwjtr42nH3MvKfJaZFYhasCk6aodSEhWrQMndhGyzUhefKei6alThecdZL51ZsVcxLNMXEL8/StTH3b7RewTGXq65+bNZFL4foFCKuG1BEsfh2+9Gz1AYcqwSWcmF2/ssi3ENrDcVnh0+/bZrqEsYu5nTqrxZ6+J1IHVTWWE7gbYXVgm8tpDnZxOC+L7X2ZbnJXugij8Gt25dHUoZ3OuZtgMk67+vv6VIVLfDRd4uTN1vqftf/8OuMax29m+APTL1WLobdgrwAAAABJRU5ErkJggg=="], "tower": [82, 83, "iVBORw0KGgoAAAANSUhEUgAAAFIAAABTAQMAAAA2vsJ9AAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAfVJREFUeNptk79rFEEUxz8zu+fO/cjuRlJYBDz8CxJbo1m5QFIICWktXPIPmICIRYrFysJWsLSwsE1niMh0Wl5pY9jkmoCCd01YkmXHYmZ3T8k0++XxfW8+b98bqI/k/5MAmdN5Ex2SzOk2e8dlAKJsMqR50ZTzuJgi8h9ACkOQW4CHJAdZAr5uKQJbLDLAsqV7vqNhw+q+SPFS61TnX1jIAJKuym9zaSscdHdPvr212lTbplhxvUTGy7WDCrcPR4BU8OHa94/d7aaYCNezl6lJZPlZOO78XP8OqYQ9OmUMXgaetpyBhjUIt4EQGXxE/PKBEAp49GqiIQWI9Jt8iKeBYBp0dy1/VNANn1j+KRxEVctfbprivp3SWbTkX7xz/GpyOHI/LVejrLyJv/80cuGQwea+m/Ye3ufYWTSDwFnWoNd3I8gRs6MMwJ8pHt5dXQdZSUX0mhSogGDK4qJdk6iAe0oDyDMFvcruQAz41+2WTU2rn5lho2e2EQ8gPv0ztnFF1av9BQ/8ceM347nN1aCcFvuwBBIFnRJ+AywjlLxjG1OIFfHe5hYQG93USdpV94wpax5pHn89dx6jidteRAIgAF9dcVXHLy2V9AHzqXkrPsmtur5yrc6/PDn3rXV1g+cl+LllUyfdja3Vgf7n7QpADuEU+AuFIY3uIfCZYAAAAABJRU5ErkJggg=="], "tree": [77, 83, "iVBORw0KGgoAAAANSUhEUgAAAE0AAABTAQMAAADgGxgYAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAfpJREFUeNqNkzFrFFEUhb/75k3yHJIwkUQtJFkWCXG20cI2TDrLFLuCVmMqSeUPkDAsItilDBYyiIT4NkSxtlgtbGwszBgbHWIZixVknUCyYzGzG0ULb3X4OJfHu/dcIGZY0q2Eoihljb8qB0AD4+OlF5CjGHAmjmAiJwN1NWbJtxHAFLzu4pdtDsq+KKUGfEBAL2SJOx0CGCC8QggYi40NWeVDE4IcbOMpCzAGCGNlVxJY1QHwBcAFjf9of7EfLeyNftICid8stbfTQFpACMA50Hg8MfuLP7/EECIAERrjJURJugHUSnoBhQmeWc96G0AXCYEZEKy1gQ12QIEsAzOIvnSQQH+1fQ8DbitEK8Rsrj72+llw8wSDZha0xEq1tziCp5dhAs1Z0G4sY/fnVpNo08ieOCf6eOabng4bIg/n2usKd0Wg6+Ojb6Ro1jZVGuBvAddWEGabAPPHFvs8B5i8hYTnMwDnq/XsTrX6pl5uVhsuGjYHHKDvpi8/lHS+KHoV/Z6+m0oq83oBGAXw8TaQUwPWygd6QO3t+2F0Ksr/UwXQuDsKn+2N6GH0B1WndFCmaOjN4fDOqG02GsaXw91/UOkUo3Owr06pDKmyu0PqdEofmAcX3U95jACT12nEoKlzpqV/1AdZOdW89Jq4DoMsj3+7KQFVAz7DL8wClNHvLluaAAAAAElFTkSuQmCC"], "wave": [82, 80, "iVBORw0KGgoAAAANSUhEUgAAAFIAAABQAQMAAACwKrDTAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAgFJREFUeNqdkz+IE0EUxn8zO4a5IEn8s3iImHUtlGtsBMEmETw4rFJkQ+yuEcHqGg9B8ZaAEBtLC5uEa5Qc2ClYubZnYRqXq8IiiI1c0lxcubBjsZvNpfVV33wz7803730D4OOThQgyIMEEsNj573ByJBekD1uLlZidOL8FMFvkVq9GOY5YBSwmYF24W/uUpZxOKyqAggtRxj9oQCXDvbjbjVNo2U1EM9O0k7jXEoEEZHh/+7BtAPwVk7wypgvAiufdOfI+AnDOJG+N2UUBZ1vsvec3ADfMbMeYXQSwXpmV4uTMG4Cx+fXXmHcoHfN6Mnz6IRrDJUTP1KiZDmiE7bWwPQEgasmMqhEoEGFLcdhKZX4+nlA2HRTI9u0ypdYYoFD7E1FNdWp7vY7drADo3jigGmssUPvfpsH5rwfPJBTde3C5jy8hCbfTvknQg0dg2mmjT3ngUkGCXFuDYzFEQnIUwk/hAGzsGxAKFMS3mvnwflwx4BxoBPh83wMnQiE0A5HNReDb/twPrnsR6IBEjEYh8BwkdPWLeUkF1DNUtA0RUA9Ai7m3FLyc6usNnAioSFjNeHeycN0mUEjtxkY91tbj3IoQAAirClAazq+FEoC62QAQDyu5FMoxCJO/+8tJx4tBDsNlfrpZ7Cdtiv1lXue/7MkSj3SSSDowYpmHLhD78A9lS5t+QYyhUQAAAABJRU5ErkJggg=="], "home": [81, 85, "iVBORw0KGgoAAAANSUhEUgAAAFEAAABVAQMAAAAL0JpjAAAABlBMVEXm6OMiIyFwHdYpAAAAAXRSTlMAQObYZgAAAftJREFUeNqNkr1rFEEYxn8zOyQjiHcIAUExy1oIV5hUKja3QgJWkurqg3QRtDRYuFOKNmkESaVd2BT5BxKzWFlYynKFJFtp4hWeHySntx8Wsx8nWvhWv33n4Zn3fWahLBckf5dPu+4nNUtGrguABsQHe34JkB51X4nGRz8xjf96c5fVawBng7slG/RTUzqCxiBZtfoOdd/6a9sPG67mAWi7PqripLnXZdSI7O66+pQwnuL/rvUGg7TG7nimGq37a8upuinOT4tOHjqT1IACpDhBRiBBvTpRUtjZ5EclBSs2jmGWF92BXWk1K4L9d6Dg/IyAyw/ssy0Wwd7yN8ubwf7y6QQc6D/7EYdKyggE154fnk7SCJCcnf8yyfI+IDm38z3Li0VAIWezvAg2AI2znRXBrkaiyWNBsZQCbdgqHhPmNsgogG4C+Mg1wp3UBwy4ODm+zXMzTN9g96W3cN2veGFP1Zkfqib/R1NvYabYneKEVpSWPube8Z2lSl+0/6EPogReWh5ieNi3MwzNQJxhZRcJc8YtDB2rMQkQA5i16IVsvU2jSn+s35tSP9/xOqVPcgQ5CMzn3mAE3PSt/shmA3PG8zzvqrH6gyMYawTp/d5gxI3bAE7mX2A2smO3oltXxuX8X18fXNQAihDxaRhBbKb/RRHWGP/RpzqIzW9nUKaQ8sFmsQAAAABJRU5ErkJggg=="]};
 const drawing=name=>{ const [w,h,png]=DRAWINGS[name]||DRAWINGS.glitter, i=el("img"); i.alt=""; i.src="data:image/png;base64,"+png; i.style.cssText=`width:calc(${w}*var(--p));height:calc(${h}*var(--p))`; return i; };
 // the poem format again: [chosen] {carried} / new line // pause before the ending #drawing
 function typeset(poem){
-  const verses=poem.replace(/#\w+\s*$/,"").split("//").map(v=>v.split("/").map(l=>l.trim()).filter(Boolean));
+  const verses=unsigned(poem).split("//").map(v=>v.split("/").map(l=>l.trim()).filter(Boolean));
   return verses.map(v=>el("div","verse",v.map(l=>el("div","row",l.split(/(\[[^\]]+\]|\{[^}]+\})/).filter(Boolean).map(x=>/^[\[{]/.test(x)?el("span","word"+(x[0]==="{"?" carried":""),el("span","",x.slice(1,-1))):x)))));
 }
 async function pastPoems(){
@@ -524,7 +542,7 @@ let past=[], page=0;
 function turn(by){ const to=page+by; if(to<0||to>=past.length) return; page=to; showPast(); }
 function showPast(){
   const d=past[page], when=new Date(d.t).toLocaleDateString("en-US",{month:"short",day:"numeric"});
-  $("past").replaceChildren(el("div","pic",drawing((d.v.match(/#(\w+)\s*$/)||[])[1])),el("div","poem",[...typeset(d.v),el("p","keys",`${other[d.to]} to ${d.to}, ${when}`)]),
+  $("past").replaceChildren(el("div","pic",drawing(artOf(d.v))),el("div","poem",[...typeset(d.v),el("p","keys",`${signature(d.v)[0]||nameOf(other[d.to])} to ${signature(d.v)[1]||nameOf(d.to)}, ${when}`)]),
     el("div","pager keys",[button("older","Older","keys",()=>turn(-1)),el("span","",`${page+1} of ${past.length}`),button("newer","Newer","keys",()=>turn(1))]));
   $("past").querySelector("[data-id=older]").disabled=!page; $("past").querySelector("[data-id=newer]").disabled=page===past.length-1;
 }
@@ -576,25 +594,29 @@ $("info").onclick=about;
 
 async function look(){
   for(const b of document.querySelectorAll(".who button")) b.setAttribute("aria-pressed",b.dataset.me===me);
-  $("reset").hidden=$("poems").hidden=!load("key"); say("");
+  $("reset").hidden=$("rename").hidden=$("poems").hidden=!load("key"); say("");
   if(!load("key")){ logIn("Connect this browser to your Adafruit IO account. You only do this once."); if(fromIntro) backTo(()=>story(STORY.length-1)); return; }
   const again=()=>button("again","Look again","go",look), who=me;
   only("","Looking...");
   try{
     const [theirs,mine,past]=await Promise.all([latest("poem-to-"+me),latest("poem-to-"+other[me]),recentArt()]);
     if(theirs.missing&&mine.missing) await mailboxExists();
-    if(who!==me) return;                     // you switched while it was loading
+    if(who!==me) return;
+    if(!load("named")&&!(load("name-a")&&load("name-b"))) return askNames("One more thing. Who's on each fridge? Your poems will be signed with these names.");
+    //                                       you switched while it was loading
     recent=past; received=theirs.v?theirs:null;
-    if(mine.v&&mine.t>theirs.t) return only("",`Your poem is out. It's ${other[me].toUpperCase()}'s turn to write.`,again());
-    if(!received&&me==="b") { only("","",again()); return frame(PICTURES.glitter,"Your friend is writing the first poem, the *hokku*: the opening verse that everything after it answers. The magic, or anarchy, starts with them."); }
+    if(mine.v&&mine.t>theirs.t) return only("",`Your poem is out. It's ${nameOf(other[me])}'s turn to write.`,again());
+    if(!received&&me==="b") { only("","",again()); return frame(PICTURES.glitter,(load("name-a")||"Your friend")+" is writing the first poem, the *hokku*: the opening verse that everything after it answers. The magic, or anarchy, starts with them."); }
     deal(); draw();
   }catch(e){ if(who!==me) return;
     if(e.message==="404") return logIn("Adafruit IO doesn't know that username. It isn't your email: it's the short name shown with your key.");
     if(/40[13]/.test(e.message)) return logIn("Adafruit IO didn't accept that key. Try copying it again.");
     only("","Couldn't reach Adafruit IO. Check your wifi and look again.",again()); }
 }
-$("form").onsubmit=e=>{e.preventDefault();save("user",$("user").value.trim().replace(/^@/,""));save("key",$("key").value.trim());$("key").value="";look()};
-$("reset").onclick=()=>{save("key","");look()};
+$("form").onsubmit=e=>{e.preventDefault();save("user",$("user").value.trim().replace(/^@/,""));if($("key").value.trim()) save("key",$("key").value.trim());$("key").value="";look()};
+$("reset").onclick=()=>{ logIn("Change your Adafruit IO account, or leave the key empty to keep the one you have."); backTo(look); scrollTo(0,0); };
+$("rename").onclick=()=>{ askNames("Who's on each fridge?"); $("rename").hidden=$("reset").hidden=true; backTo(look); scrollTo(0,0); };
+$("names").onsubmit=e=>{ e.preventDefault(); for(const f of ["a","b"]) save("name-"+f,tidy($("name-"+f).value)); save("named","yes"); look(); };
 // ---------- GRAIN: the look of the e-ink screen, made from fridge pixels ----------
 (()=>{
   const tile=(w,h,paint)=>{ const c=document.createElement("canvas"); c.width=w;c.height=h; const g=c.getContext("2d");
