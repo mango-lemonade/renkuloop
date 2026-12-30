@@ -15,45 +15,51 @@ main{max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;display:fl
 header{display:flex;justify-content:space-between;align-items:center;padding:20px var(--side) 12px}
 h1,h2{font:inherit;margin:0}h1 svg{display:block}p{margin:0}main{user-select:none;-webkit-user-select:none}input{user-select:text;-webkit-user-select:text}
 .keys,.go,.link,.who button,footer{font-family:var(--keys);text-transform:uppercase;line-height:32px}
-#door{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px var(--side) 52px}
+/* the tray starts at the same height on every step, and so does the sentence */
+#door{--room:calc(57vh - 112px);--room:calc(57dvh - 112px);display:flex;flex-direction:column;justify-content:center;padding:12px var(--side) 44px;min-height:var(--room)}
+#door.step{justify-content:flex-start;padding-top:0;padding-bottom:28px}#door.step p{line-height:42px}.pic{height:calc(var(--room)*.54);display:flex;align-items:flex-end;padding-bottom:22px;flex:none}.pic>span{height:100%;display:flex;align-items:flex-end}.pic svg{display:block;max-height:100%;width:auto}#door.poem{justify-content:flex-start;padding-top:24px;padding-bottom:36px}
+#door.login{min-height:0}#door.login .pic{display:none}
 #door>.big{display:flex;flex-direction:column;align-items:flex-start;gap:32px}#door>.big p{line-height:42px}
-#tray{padding:24px var(--side) 28px;background:var(--dots,none)}#tray::before{content:"";display:block;height:16px;margin:-40px calc(-1*var(--side)) 24px;background:var(--edge,none)}
+#tray{flex:1;display:flex;flex-direction:column;padding:24px var(--side) 0;background:var(--dots,none)}#tray::before{content:"";display:block;height:16px;margin:-40px calc(-1*var(--side)) 24px;background:var(--edge,none)}
 .bar:has(h2:empty){display:none}.bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px}
 button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--ink);border-radius:0;padding:4px 12px;min-height:44px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 button:disabled{cursor:default}
 .who{display:flex;gap:4px}.who button{border-color:transparent;padding:2px 8px}.who button[aria-pressed=true]{border-color:var(--ink)}
 /* the poem */
-.verse{display:flow-root}.verse>.swap{float:right;margin-left:4px}.verse+.verse{margin-top:28px}
-.verse>div{line-height:56px}.row{padding-left:24px;text-indent:-24px}.row button{text-indent:0}.tight{white-space:nowrap}
+.verse{display:flow-root}.verse>.swap{float:right;margin-left:4px}.verse+.verse{margin-top:20px}
+.verse>div{line-height:48px}.row{padding-left:24px;text-indent:-24px}.row button{text-indent:0}.tight{white-space:nowrap}
 .word{font-family:var(--italic);line-height:32px;word-spacing:6px;white-space:nowrap}
 .carried>span{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px) 0 28px/100% 2px no-repeat;display:inline-block;height:32px}
 .slot{border:1px solid transparent;background:none;padding:6px 11px;margin:0 -4px;min-height:46px;vertical-align:baseline;touch-action:none}
-.slot.empty{min-width:72px;background:var(--dots);border-bottom:2px solid var(--line)}
+.slot:not(.empty):not([aria-pressed=true]):not(.near){margin:0 -11px}.slot.empty{min-width:72px;background:var(--dots);border-bottom:2px solid var(--line)}
 .slot[aria-pressed=true]{border:1px solid var(--ink)}
 .slot.near{border:1px dashed var(--ink);background:var(--paper)}
 .swap{flex:none;border:0;background:none;padding:11px;width:44px;height:44px;margin-right:-11px;color:var(--faint)}
-.swap:hover,.swap:focus-visible{color:var(--ink)}.swap svg{display:block}.verse>.swap{margin-top:6px}
+.swap:hover,.swap:focus-visible{color:var(--ink)}.swap svg{display:block}.verse>.swap{margin-top:2px}
 nav{min-height:44px;padding:0 var(--side)}#back{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0 12px 0 0;color:var(--mid)}#back:hover{color:var(--ink)}#back svg{display:block}
 /* the backstory */
 .big.tale{gap:24px}.art{height:188px;display:flex;align-items:center}.art svg{max-height:188px}
-@media (max-height:720px){.intro .art{height:112px}.intro .art svg{max-height:112px;width:auto}.intro .loose{transform:scale(.8);transform-origin:left center}.intro header{min-height:56px;padding-top:12px;padding-bottom:4px}.intro #tray{padding-top:16px;padding-bottom:16px}.intro #tray::before{margin-bottom:16px;margin-top:-32px}#door>.big.tale{gap:16px}#door>.big.tale p{line-height:34px}}#door>.big.tale p{line-height:36px;text-wrap:pretty}.loose{display:flex;flex-wrap:wrap;gap:14px;max-width:300px}.loose .chip{display:inline-block;border:1px solid var(--ink);background:var(--paper)}
+@media (max-height:720px){.intro .art{height:112px}.intro .art svg{max-height:112px;width:auto}.intro .loose{transform:scale(.8);transform-origin:left center}.intro header{min-height:56px;padding-top:12px;padding-bottom:4px}.intro #tray{padding-top:16px!important}.intro #foot{padding-bottom:16px!important}.intro #tray::before{margin-bottom:16px;margin-top:-32px}#door>.big.tale{gap:16px}#door>.big.tale p{line-height:34px}}#door>.big.tale p{line-height:36px;text-wrap:pretty}.loose{display:flex;flex-wrap:wrap;gap:14px;max-width:300px}.loose .chip{display:inline-block;border:1px solid var(--ink);background:var(--paper)}
 .loose .chip:nth-child(2){transform:translateY(8px)}.loose .chip:nth-child(3){transform:translateX(18px)}.loose .chip:nth-child(4){transform:translate(14px,8px)}
 #step{color:var(--mid)}.intro .who,.intro footer{display:none}.cover h1{visibility:hidden}
-.intro header{min-height:68px}.intro #door{justify-content:flex-start;padding-top:12px}
-.intro #tray{position:sticky;bottom:0}.intro #tray .go{margin-top:0}.intro #msg{display:none}
+.intro header{min-height:68px}.intro #door{flex:1;min-height:0;justify-content:flex-start;padding:12px var(--side) 52px}
+.intro #tray{flex:none;position:sticky;bottom:0;padding-top:24px}.intro #foot{position:static;padding-top:0;background:none}.intro #msg{display:none}
 /* the tray */
-.words{display:flex;flex-wrap:wrap;gap:12px;padding:16px 0 12px}
+.words{display:flex;flex-wrap:wrap;gap:10px;padding:14px 0 16px}
 .chip{padding:7px 15px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
 .gone,.lifted{color:transparent!important;background:none!important;border:1px dashed var(--line)!important}.gone span,.lifted span{background:none!important}
 .fly{position:fixed;z-index:9;margin:0;pointer-events:none;background:var(--paper);border:1px solid var(--ink);transform:rotate(-3deg);box-shadow:4px 4px 0 rgba(34,35,33,.25)}
 .fly.stuck{transform:none;box-shadow:none;padding:6px 11px;min-height:46px}
 @media (prefers-reduced-motion:no-preference){.fly{transition:transform .12s}}
-.go{text-wrap:balance;line-height:26px;padding:12px;width:100%;background:var(--ink);color:var(--paper);margin-top:20px;min-height:56px}.go:not(:disabled){position:sticky;bottom:0}#stuff>.go+.go{position:static;background:var(--paper);color:var(--ink)}
+.go{text-wrap:balance;line-height:26px;padding:12px;width:100%;background:var(--ink);color:var(--paper);min-height:56px;display:block}#form .go{margin-top:24px}
+/* one button, always in the same place at the bottom of the screen */
+#foot{margin-top:auto;position:sticky;bottom:0;margin-left:calc(-1*var(--side));margin-right:calc(-1*var(--side));padding:14px var(--side) 28px;background:var(--dots,none),var(--grain,none),var(--paper)}#foot::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:var(--fade,none);pointer-events:none}.intro #foot::before{display:none}#foot:not(:has(button)):not(:has(span)){display:none}
+@media (max-height:780px){#foot:has(.go:disabled){position:static}#foot:has(.go:disabled)::before{display:none}#door.poem{padding-top:12px;padding-bottom:28px}}
 .go:disabled{background:var(--paper);color:var(--mid);border:1px dashed var(--line)}
 .link{border:0;background:none;padding:4px 0;color:var(--mid);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-#msg{margin-top:16px}#msg:empty{margin:0}
-footer{display:flex;justify-content:space-between;align-items:center;padding:0 var(--side) 20px;color:var(--mid);background:var(--dots)}
+#msg{line-height:32px;margin-bottom:12px}#msg:empty{margin:0}
+footer{max-width:480px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:4px var(--side) 20px;color:var(--mid);background:var(--dots)}
 #form label,#form p{display:block;margin-top:20px}
 input{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid var(--ink);border-radius:0;margin-top:4px;background:var(--paper);color:var(--ink)}
 </style></head><body><main>
@@ -65,9 +71,10 @@ input{display:block;width:100%;font:inherit;padding:6px 10px;border:1px solid va
 <label>Key<input id="key" type="password" autocomplete="off" required></label>
 <p>Both are saved only in this browser. They aren't in this file.</p>
 <button class="go">Save</button></form>
-<p id="msg" role="status"></p></section>
-<footer><span>Version: back</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
-</main><script>
+<div id="foot"><p id="msg" role="status"></p><div id="act"></div></div></section>
+</main>
+<footer><span>Version: calm</span><button class="link" id="reset" hidden aria-label="Change account">Account</button></footer>
+<script>
 // ---------- THE DECK: climate words, kept apart from the templates ----------
 // w = the word, a = the article it takes ("" = none), pl = plural
 const DECK = [
@@ -237,7 +244,7 @@ function redeal(){
 
 // ---------- BACK ----------
 // one step back, from the button on the page or the phone's own back swipe. Nothing you wrote is lost
-let goBack=null, fromIntro=false;
+let goBack=null, fromIntro=false, shown="";
 function backTo(where){ goBack=where||null; $("back").hidden=!where; if(where&&history.state!=="rl") history.pushState("rl",""); }
 $("back").onclick=()=>goBack&&goBack();
 addEventListener("popstate",e=>{ if(e.state==="rl") return; goBack?goBack():history.back(); });
@@ -245,7 +252,6 @@ const toStep=s=>()=>{ step=s; if(s==="words"){D.onFridge=false;next()} draw(); s
 
 // ---------- DRAW ----------
 const LOOP='<svg class="" width="22" height="22" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M4 0h1v1h-1zM2 1h4v1h-4zM7 1h1v1h-1zM1 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM0 3h1v1h-1zM9 3h1v1h-1zM0 4h1v1h-1zM9 4h1v1h-1zM0 5h1v1h-1zM8 5h3v1h-3zM0 6h1v1h-1zM9 6h1v1h-1zM2 8h1v1h-1zM8 8h1v1h-1zM1 9h7v1h-7zM2 10h1v1h-1z"/></svg>';
-const ENVELOPE='<svg class="" width="102" height="66" viewBox="0 0 17 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M0 0h17v1h-17zM0 1h2v1h-2zM15 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM6 3h2v1h-2zM9 3h2v1h-2zM13 3h1v1h-1zM16 3h1v1h-1zM0 4h1v1h-1zM5 4h7v1h-7zM16 4h1v1h-1zM0 5h1v1h-1zM5 5h7v1h-7zM16 5h1v1h-1zM0 6h1v1h-1zM6 6h5v1h-5zM16 6h1v1h-1zM0 7h1v1h-1zM7 7h3v1h-3zM16 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM16 8h1v1h-1zM0 9h1v1h-1zM16 9h1v1h-1zM0 10h17v1h-17z"/></svg>', AIRPLANE='<svg class="" width="102" height="66" viewBox="0 0 17 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M15 0h2v1h-2zM11 1h4v1h-4zM16 1h1v1h-1zM7 2h4v1h-4zM13 2h1v1h-1zM15 2h1v1h-1zM3 3h4v1h-4zM12 3h1v1h-1zM15 3h1v1h-1zM0 4h3v1h-3zM10 4h2v1h-2zM14 4h1v1h-1zM2 5h3v1h-3zM8 5h2v1h-2zM14 5h1v1h-1zM5 6h3v1h-3zM13 6h1v1h-1zM7 7h1v1h-1zM13 7h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM9 9h1v1h-1zM12 9h1v1h-1zM10 10h2v1h-2z"/></svg>';
 const picture=svg=>{const s=el('span');s.innerHTML=svg;return s};
 function el(tag,cls,kids){const e=document.createElement(tag);e.className=cls||"";e.append(...[].concat(kids??[]));return e}
 function button(id,label,cls,on){const b=el("button",cls,label);b.type="button";b.dataset.id=id;b.onclick=on;return b}
@@ -278,32 +284,35 @@ function yourPoem(){
   const end=el("div","verse",[...(D.swapped?[]:[loop("end","Swap the ending, once",otherEnding)]),setLines(compose(CLOSERS[D.end],D.fills,slot))]);
   return [top,end];
 }
+// every step is laid out like this: a picture if there is one, then a sentence that always starts at the same height
+function frame(svg,line){ $("door").className="step"; $("door").replaceChildren(el("div","pic",svg?picture(svg):[]),el("p","",line)); }
 function draw(){
   keep(); const focus=document.activeElement?.dataset?.id;
-  $("form").hidden=true; say(""); $("tool").replaceChildren();
+  $("form").hidden=true; say(""); for(const id of ["head","tool","stuff","act"]) $(id).replaceChildren();
   const gate=received&&toStep("gate");
   backTo({carry:gate,words:carriable().length?toStep("carry"):gate,done:toStep("words")}[step]);
   if(step==="gate"){                         // the poem itself stays on the fridge
-    $("door").replaceChildren(el("div","big",[picture(ENVELOPE),el("p","","A poem is waiting on your fridge. Go read it.")]));
-    $("head").textContent=""; $("stuff").replaceChildren(button("read",D.line||READ[0],"go",()=>{D.read=true;save("reads-"+me,"yes");step=carriable().length?"carry":"words";draw()}));
+    frame(PICTURES.letter,"A poem is waiting on your fridge. Go read it.");
+    $("act").replaceChildren(button("read",D.line||READ[0],"go",()=>{D.read=true;save("reads-"+me,"yes");step=carriable().length?"carry":"words";draw()}));
   }else if(step==="carry"){
-    $("door").replaceChildren(el("div","big",el("p","","Which word will you carry?")));
+    frame("","Which word will you carry?");
     $("head").textContent="From their poem";
     $("stuff").replaceChildren(el("div","words",D.order.map(w=>{const b=word("carry-"+w,w,"chip",()=>carryWord(w));delete b.dataset.word;return b})));
   }else if(step==="done"){                   // and so does yours, once you put it there
-    $("door").replaceChildren(el("div","big",[picture(AIRPLANE),el("p","","It's on your fridge now. Press CHECK to see it, then SEND if you love it.")]));
-    $("head").textContent=""; $("stuff").replaceChildren(button("change","Change a word","go",()=>{D.onFridge=false;step="words";next();draw()}),button("again","I sent it","go",look));
+    frame(PICTURES.plane,"It's on your fridge now. Press CHECK to see it, then SEND if you love it.");
+    $("act").replaceChildren(button("again","I sent it","go",look));
   }else{
-    $("door").replaceChildren(...yourPoem());
+    $("door").className="poem"; $("door").replaceChildren(...yourPoem());
     $("head").textContent="Your words";
     if(!D.redealt) $("tool").append(loop("hand","Deal new words, once",redeal));
     const chip=w=>{ const gone=placed(w), b=word("word-"+w,w,"chip"+(gone?" gone":""),()=>put(w)); if(gone){b.disabled=true;delete b.dataset.word;b.setAttribute("aria-hidden","true")} return b; };
     const go=button("put","Put on my fridge","go",putOnFridge), full=blanks(text()).every(n=>D.fills[n]), carried=!D.carry||placed(D.carry), long=full&&lines(finished())>6;
     go.disabled=!full||!carried||long;
     const list=[...(D.carry?[D.carry]:[]),...D.hand.nouns,...(/<v/.test(text())?D.hand.verbs:[])];
-    $("stuff").replaceChildren(el("div","words",list.map(chip)),...(D.carry&&carriable().length>1?[button("recarry","Carry a different word","link",()=>{step="carry";draw()})]:[]),go);
+    $("stuff").replaceChildren(el("div","words",list.map(chip))); $("act").replaceChildren(go);
     say(!full?"":!carried?"One blank needs the word you're carrying.":long?"Too long for the fridge. Try a shorter word.":"");
   }
+  if(shown!==step){ shown=step; scrollTo(0,0); }
   if(focus) document.querySelector(`[data-id="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
 }
 
@@ -344,7 +353,7 @@ function drop(e){
 addEventListener("pointerup",drop); addEventListener("pointercancel",drop);
 addEventListener("click",e=>{ if(justDragged){e.preventDefault();e.stopPropagation()} },true);
 
-function only(head,body,...kids){ backTo(); $("form").hidden=true; $("tool").replaceChildren(); $("door").replaceChildren(el("div","big",[...(/out\./.test(body)?[picture(AIRPLANE)]:[]),el("p","",body)])); $("head").textContent=head; $("stuff").replaceChildren(...kids); }
+function only(head,body,...kids){ backTo(); $("form").hidden=true; $("tool").replaceChildren(); $("stuff").replaceChildren(); frame(/out\./.test(body)?PICTURES.plane:"",body); $("head").textContent=head; $("act").replaceChildren(...kids); }
 
 // ---------- THE FINISHED POEM ----------
 // [chosen] {carried} / new line // pause before the ending
@@ -407,7 +416,7 @@ const PICTURES={glitter:'<svg class="" width="154" height="150" viewBox="0 0 77 
 function introFrame(kids,label,go,step,back){
   backTo(back);
   document.body.classList.add("intro"); $("form").hidden=true; $("reset").hidden=true; $("tool").replaceChildren(); $("head").textContent=""; say("");
-  $("step").textContent=step; $("door").replaceChildren(el("div","big tale",kids)); $("stuff").replaceChildren(button("next",label,"go",go)); scrollTo(0,0);
+  $("step").textContent=step; $("door").className=""; $("door").replaceChildren(el("div","big tale",kids)); $("stuff").replaceChildren(); $("act").replaceChildren(button("next",label,"go",go)); scrollTo(0,0);
 }
 // the cover: says what this is, so people slow down for it
 function cover(){
@@ -425,7 +434,7 @@ function story(i=0){
 async function look(){
   for(const b of document.querySelectorAll(".who button")) b.setAttribute("aria-pressed",b.dataset.me===me);
   $("reset").hidden=!load("key"); say("");
-  if(!load("key")){ only("Connect to Adafruit IO","Connect this browser to your Adafruit IO account. You only do this once."); $("form").hidden=false; if(fromIntro) backTo(()=>story(STORY.length-1)); return; }
+  if(!load("key")){ only("Connect to Adafruit IO","Connect this browser to your Adafruit IO account. You only do this once."); $("form").hidden=false; $("door").className="login"; if(fromIntro) backTo(()=>story(STORY.length-1)); return; }
   const again=()=>button("again","Look again","go",look), who=me;
   only("","Looking...");
   try{
@@ -446,6 +455,7 @@ $("reset").onclick=()=>{save("key","");look()};
   const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]], root=document.documentElement.style, dot="#d0d3cc";
   root.setProperty("--grain",tile(96,96,()=>{const r=Math.random();return r<.10?"#dcdfd9":r<.18?"#eef0ec":r<.19?"#cfd2cb":""}));
   root.setProperty("--dots",tile(4,4,(x,y)=>B[y][x]<5?dot:""));
+  root.setProperty("--fade",tile(4,8,(x,y)=>B[(y+2)%4][x]<(y+1)*2?(B[y%4][x]<5?dot:"#e6e8e3"):""));
   root.setProperty("--edge",tile(4,8,(x,y)=>B[y%4][x]<y*.6?dot:""));
 })();
 document.querySelector(".who").append(...["a","b"].map(x=>{const b=button("who-"+x,"I'm "+x.toUpperCase(),"",()=>{me=x;save("me",x);look()});b.dataset.me=x;return b}));
